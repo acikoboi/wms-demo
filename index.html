@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WMS Coordination Beta — ระบบประสานงานคลัง-จัดซื้อ-สาขาย่อย</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
+    .tab-btn.active { background-color: #0f172a; color: #ffffff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight">WMS Coordination Beta</h1>
+        <p class="text-xs text-slate-300">ประสานงาน จัดซื้อ • คลังสินค้า • สาขาย่อย (Demo)</p>
+      </div>
+      <button onclick="loadAllData()" id="refreshBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-medium px-3 py-2 rounded-lg transition">
+        รีเฟรชข้อมูล
+      </button>
+    </div>
+
+    <!-- Role Switcher Tabs -->
+    <div class="bg-white border-b border-slate-200 overflow-x-auto">
+      <div class="max-w-5xl mx-auto px-2 py-2 flex gap-1.5 min-w-max">
+        <button onclick="switchTab('branch')" id="btn-branch" class="tab-btn active px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">1. สาขาย่อย</button>
+        <button onclick="switchTab('purchasing')" id="btn-purchasing" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">2. ฝ่ายจัดซื้อ</button>
+        <button onclick="switchTab('warehouse')" id="btn-warehouse" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">3. ฝ่ายคลังสินค้า</button>
+        <button onclick="switchTab('scan')" id="btn-scan" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">4. สแกน & แจ้งเคลม</button>
+        <button onclick="switchTab('forecast')" id="btn-forecast" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">5. Forecast (เสริม)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading & Status Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <main class="max-w-5xl mx-auto px-4 py-5 space-y-6">
+
+    <!-- ==================== TAB 1: BRANCH ==================== -->
+    <section id="tab-branch" class="tab-content active space-y-5">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-3">ฟอร์มขอเบิกสินค้า & แจ้งวันเข้ารับ</h2>
+        <form onsubmit="submitBranchOrder(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">สาขาย่อย</label>
+            <select id="br-name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required>
+              <option value="สาขา A (ขอนแก่นในเมือง)">สาขา A (ขอนแก่นในเมือง)</option>
+              <option value="สาขา B (บ้านไผ่)">สาขา B (บ้านไผ่)</option>
+              <option value="สาขา C (ชุมแพ)">สาขา C (ชุมแพ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">สินค้า (รหัส - ชื่อ)</label>
+            <select id="br-sku" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนที่ขอเบิก</label>
+            <input type="number" id="br-qty" min="1" value="10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">วันที่จะเข้ามารับของ</label>
+            <input type="date" id="br-date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div class="md:col-span-2">
+            <button type="submit" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm px-5 py-2.5 rounded-lg">
+              ส่งคำสั่งเบิกเข้าระบบ
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-3">ติดตามสถานะคำสั่งเบิก & ยืนยันรับของ</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">รหัสใบเบิก</th>
+                <th class="p-2.5">สาขา</th>
+                <th class="p-2.5">สินค้า</th>
+                <th class="p-2.5 text-right">ยอดขอ</th>
+                <th class="p-2.5">วันนัดรับ</th>
+                <th class="p-2.5">สถานะ</th>
+                <th class="p-2.5">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="branch-orders-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PURCHASING ==================== -->
+    <section id="tab-purchasing" class="tab-content space-y-5">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-1">กระดานรวมยอดขอเบิก เทียบสต็อก I15 & Safety Stock</h2>
+        <p class="text-xs text-slate-500 mb-3">แยกยอดคงคลังที่จ่ายได้ทันที (หลังหัก Safety Stock) เพื่อตัดสินใจส่งต่อคลังหรือเปิด PO สั่งซื้อ</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">สินค้า</th>
+                <th class="p-2.5 text-right">สต็อก I15</th>
+                <th class="p-2.5 text-right">Safety Stock</th>
+                <th class="p-2.5 text-right">ยอดสาขาขอรวม</th>
+                <th class="p-2.5">สถานะสต็อก</th>
+                <th class="p-2.5">การดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="purchasing-summary-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-3">บันทึก PO & แผนแยกกองของเข้าส่งให้คลัง</h2>
+        <form onsubmit="submitPO(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">สินค้า</label>
+            <select id="po-sku" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนสั่งซื้อรวม (Order Qty)</label>
+            <input type="number" id="po-order-qty" min="1" value="100" oninput="calcPOSplit()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">วันคาดว่าของถึงคลัง (ETA)</label>
+            <input type="date" id="po-eta" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">กันไว้โซน Fast-Move (ให้สาขา)</label>
+            <input type="number" id="po-fast-qty" min="0" value="40" oninput="calcPOSplit()" class="w-full border border-amber-300 bg-amber-50 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ส่วนที่เหลือเก็บเข้าคลัง (Put-away)</label>
+            <input type="number" id="po-putaway-qty" readonly value="60" class="w-full border border-slate-200 bg-slate-100 rounded-lg px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2.5 rounded-lg">
+              ออก PO ส่งแผนให้คลัง
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WAREHOUSE ==================== -->
+    <section id="tab-warehouse" class="tab-content space-y-5">
+      <!-- Red Alert Box for > 5 Days Aging -->
+      <div id="aging-alert-box" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-xl shadow-sm">
+        <h3 class="text-sm font-bold text-red-700 mb-2">แจ้งเตือนด่วน: สินค้าในโซน Fast-Move วางรอเกิน 5 วัน (ต้องเก็บขึ้นชั้นวางทันที)</h3>
+        <div id="aging-alert-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Inbound Split Plan -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-1">1. แผนรับของเข้าและแยกกอง (ลดการกองขวางทางเดิน)</h2>
+        <p class="text-xs text-slate-500 mb-3">แสดงยอดที่ต้องกันไว้โซน Fast-Move และเกณฑ์การเก็บส่วนที่เหลือ (Floor Stack / Rack)</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">PO / ETA</th>
+                <th class="p-2.5">สินค้า</th>
+                <th class="p-2.5 text-right">สั่งรวม</th>
+                <th class="p-2.5 text-right text-amber-700">กัน Fast-Move</th>
+                <th class="p-2.5 text-right text-emerald-700">เก็บเข้าคลัง</th>
+                <th class="p-2.5">วิธีเก็บ / อุปกรณ์</th>
+                <th class="p-2.5">บันทึกยอดรับจริง</th>
+              </tr>
+            </thead>
+            <tbody id="wh-inbound-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Picking Queue (FEFO/FIFO) -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-1">2. คิวจัดเตรียมสินค้าให้สาขา (เรียงตามวันนัดรับ + ลำดับลอต FEFO/FIFO)</h2>
+        <p class="text-xs text-slate-500 mb-3">คลังกดอัปเดตสถานะตามขั้นตอนเพื่อให้สาขาเห็นแบบเรียลไทม์</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">วันนัดรับ / สาขา</th>
+                <th class="p-2.5">สินค้า & จำนวน</th>
+                <th class="p-2.5">ลอตแนะนำ (FEFO/FIFO)</th>
+                <th class="p-2.5">สถานะปัจจุบัน</th>
+                <th class="p-2.5">เปลี่ยนสถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="wh-picking-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SCAN & CLAIM ==================== -->
+    <section id="tab-scan" class="tab-content space-y-5">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">สแกนบาร์โค้ด/QR ด้วยกล้องมือถือ + กรอกจำนวน</h2>
+            <p class="text-xs text-slate-500">ใช้บาร์โค้ดเดิมข้างกล่อง (ถ้ายังไม่เคยผูก ระบบให้ผูกได้ทันที) และรองรับแจ้งสินค้ารอเคลม</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="startScanner()" id="btn-start-cam" class="bg-slate-900 hover:bg-slate-800 text-white text-xs px-4 py-2 rounded-lg">เปิดกล้องสแกน</button>
+            <button onclick="stopScanner()" id="btn-stop-cam" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs px-4 py-2 rounded-lg">ปิดกล้อง</button>
+          </div>
+        </div>
+
+        <div id="reader" class="w-full max-w-md mx-auto overflow-hidden rounded-xl border border-slate-200"></div>
+
+        <!-- Barcode input (manual fallback or auto-filled by camera) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-2 border-t border-slate-100">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">รหัสบาร์โค้ด (สแกนหรือพิมพ์ทดสอบ เช่น 8850000458005)</label>
+            <input type="text" id="scan-barcode" placeholder="ยิงบาร์โค้ดหรือพิมพ์เลข..." oninput="lookupBarcode()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <button onclick="lookupBarcode()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium py-2 rounded-lg">ตรวจสอบรหัส</button>
+          </div>
+        </div>
+
+        <!-- Result Box: Found -->
+        <div id="scan-found-box" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs text-emerald-700 font-semibold">พบสินค้าในระบบ</p>
+              <h3 id="found-sku-name" class="text-base font-bold text-slate-900"></h3>
+              <p id="found-sku-meta" class="text-xs text-slate-600"></p>
+            </div>
+          </div>
+          <form onsubmit="submitScanLog(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ประเภทการทำรายการ</label>
+              <select id="scan-action" onchange="toggleClaimFields()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                <option value="IN">รับของเข้า (IN)</option>
+                <option value="OUT">จ่ายออกให้สาขา (OUT)</option>
+                <option value="CLAIM">แจ้งสินค้ารอเคลม (HOLD_CLAIM)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">จำนวน (ยิงครั้งเดียว ใส่ยอดรวม)</label>
+              <input type="number" id="scan-qty" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" required />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ผู้บันทึก</label>
+              <input type="text" id="scan-actor" value="พนักงานคลัง" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" required />
+            </div>
+
+            <!-- Extra Claim Fields -->
+            <div id="claim-extra-fields" class="hidden md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3 bg-amber-50 p-3 rounded-lg border border-amber-200">
+              <div>
+                <label class="block text-xs font-medium text-amber-900 mb-1">กลุ่มคัดแยกของเสีย/รอเคลม (4 กลุ่ม)</label>
+                <select id="claim-group" class="w-full border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="1. ใช้ได้บางส่วน">1. ใช้ได้บางส่วน</option>
+                  <option value="2. ซ่อมคุ้ม">2. ซ่อมคุ้ม</option>
+                  <option value="3. แยกอะไหล่">3. แยกอะไหล่</option>
+                  <option value="4. ซาก/ของอันตราย">4. ซาก / ของอันตราย</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-amber-900 mb-1">ถ่ายรูปสภาพสินค้าประกอบ (Demo)</label>
+                <input type="file" id="claim-photo" accept="image/*" capture="environment" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-200 file:text-amber-900" />
+              </div>
+            </div>
+
+            <div class="md:col-span-3">
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg">บันทึกรายการลงระบบ</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Result Box: Not Found (On-the-fly Mapping) -->
+        <div id="scan-unmapped-box" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl space-y-3">
+          <p class="text-sm font-semibold text-amber-900">ยังไม่พบบาร์โค้ดนี้ในระบบ — ผูกบาร์โค้ดกับสินค้าได้เลยทันที (เจอค่อยผูก)</p>
+          <form onsubmit="submitBarcodeMap(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">เลือกสินค้าที่จะผูก</label>
+              <select id="map-sku" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" required></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">หน่วยนับ (UOM)</label>
+              <input type="text" id="map-uom" value="ลัง" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" required />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนย่อยต่อหน่วย (Pack Size)</label>
+              <input type="number" id="map-pack" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" required />
+            </div>
+            <div class="md:col-span-3">
+              <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium px-5 py-2 rounded-lg">บันทึกการผูกบาร์โค้ด</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Recent Scan & Claim Logs -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-3">ประวัติการยิงบาร์โค้ด & แจ้งเคลมล่าสุด</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">เวลา</th>
+                <th class="p-2.5">ประเภท</th>
+                <th class="p-2.5">บาร์โค้ด / สินค้า</th>
+                <th class="p-2.5 text-right">จำนวน</th>
+                <th class="p-2.5">กลุ่มเคลม / รูป</th>
+              </tr>
+            </thead>
+            <tbody id="scan-log-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FORECAST ==================== -->
+    <section id="tab-forecast" class="tab-content space-y-5">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-semibold mb-1">ระบบเสริม: พยากรณ์ยอดสั่งซื้อ (Moving Average Forecast)</h2>
+        <p class="text-xs text-slate-500 mb-4">นำประวัติยอดขอเบิกของสาขารายสัปดาห์มาคำนวณยอดสั่งซื้อแนะนำรอบถัดไปโดยอัตโนมัติ (ข้อมูลจำลองประกอบการนำเสนอ + ยอดจริงในระบบ)</p>
+        <div class="h-72">
+          <canvas id="forecastChart"></canvas>
+        </div>
+        <div id="forecast-summary" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // [สำคัญ] นำ URL เว็บแอปที่ลงท้ายด้วย /exec จาก Apps Script มาวางแทนข้อความด้านล่าง
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwEOuZfPO5MQ7Nv1npPqhYMEwL00ysy-f1SzeSYfRyv_6Xs2Ie9z_NkOPGCRZor_386/exec';
+
+    let db = { master: [], barcodes: [], orders: [], pos: [], lots: [], logs: [] };
+    let currentMappedSku = null;
+    let html5QrCode = null;
+    let forecastChartInstance = null;
+
+    // ตั้งค่าวันที่เริ่มต้นในฟอร์มเป็นวันพรุ่งนี้
+    window.addEventListener('DOMContentLoaded', () => {
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('br-date').value = tomorrow;
+      document.getElementById('po-eta').value = tomorrow;
+      loadAllData();
+    });
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 text-white text-sm px-4 py-3 rounded-xl shadow-lg ${isError ? 'bg-red-600' : 'bg-slate-900'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tabName) {
+      if (tabName !== 'scan') stopScanner();
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('btn-' + tabName).classList.add('active');
+      if (tabName === 'forecast') renderForecast();
+    }
+
+    async function loadAllData() {
+      if (!API_URL.startsWith('http')) {
+        showToast('กรุณานำ URL ของ Apps Script มาใส่ในตัวแปร API_URL ก่อนครับ', true);
+        return;
+      }
+      const btn = document.getElementById('refreshBtn');
+      btn.textContent = 'กำลังโหลด...';
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          db = json.data;
+          renderAll();
+          showToast('อัปเดตข้อมูลล่าสุดเรียบร้อย');
+        } else {
+          showToast('โหลดข้อมูลไม่สำเร็จ: ' + json.message, true);
+        }
+      } catch (err) {
+        showToast('เชื่อมต่อ API ไม่ได้ ตรวจสอบ URL หรือการตั้งค่า Anyone', true);
+      } finally {
+        btn.textContent = 'รีเฟรชข้อมูล';
+      }
+    }
+
+    async function postAction(action, data) {
+      showToast('กำลังบันทึกข้อมูล...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, data })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          await loadAllData();
+          showToast('บันทึกสำเร็จ!');
+          return true;
+        } else {
+          showToast('ผิดพลาด: ' + json.message, true);
+          return false;
+        }
+      } catch (err) {
+        showToast('ส่งข้อมูลไม่สำเร็จ: ' + err.message, true);
+        return false;
+      }
+    }
+
+    function getSkuInfo(skuId) {
+      return db.master.find(m => String(m.sku_id) === String(skuId)) || { sku_id: skuId, sku_name: 'ไม่พบชื่อสินค้า', storage_type: '-', equipment_note: '-', control_mode: 'FIFO' };
+    }
+
+    function renderAll() {
+      populateSkuDropdowns();
+      renderBranchOrders();
+      renderPurchasingSummary();
+      renderWarehouse();
+      renderScanLogs();
+      renderForecast();
+    }
+
+    function populateSkuDropdowns() {
+      const options = db.master.map(m => `<option value="${m.sku_id}">${m.sku_id} — ${m.sku_name}</option>`).join('');
+      ['br-sku', 'po-sku', 'map-sku'].forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = options;
+        if (prev) el.value = prev;
+      });
+    }
+
+    function statusBadge(st) {
+      const map = {
+        'รอจัดซื้อ': 'bg-amber-100 text-amber-800',
+        'รับยอด': 'bg-blue-100 text-blue-800',
+        'กำลังจัดเตรียม': 'bg-indigo-100 text-indigo-800',
+        'พร้อมเข้ารับ': 'bg-emerald-100 text-emerald-800',
+        'รับของแล้ว': 'bg-slate-200 text-slate-700'
+      };
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-medium ${map[st] || 'bg-slate-100'}">${st}</span>`;
+    }
+
+    // --- 1. BRANCH ---
+    async function submitBranchOrder(e) {
+      e.preventDefault();
+      const skuId = document.getElementById('br-sku').value;
+      const qty = Number(document.getElementById('br-qty').value);
+      const sku = getSkuInfo(skuId);
+      const available = Number(sku.stock_i15 || 0) - Number(sku.safety_stock || 0);
+      const initialStatus = available >= qty ? 'รับยอด' : 'รอจัดซื้อ';
+
+      await postAction('addOrder', {
+        branch_name: document.getElementById('br-name').value,
+        sku_id: skuId,
+        req_qty: qty,
+        pickup_date: document.getElementById('br-date').value,
+        status: initialStatus,
+        actual_pickup_qty: ''
+      });
+    }
+
+    function renderBranchOrders() {
+      const tbody = document.getElementById('branch-orders-body');
+      if (!db.orders.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">ยังไม่มีรายการขอเบิก ลองกรอกฟอร์มด้านบนได้เลยครับ</td></tr>';
+        return;
+      }
+      tbody.innerHTML = [...db.orders].reverse().map(o => {
+        const sku = getSkuInfo(o.sku_id);
+        const canConfirm = o.status === 'พร้อมเข้ารับ';
+        return `
+          <tr>
+            <td class="p-2.5 font-mono text-xs">${o.order_id}</td>
+            <td class="p-2.5">${o.branch_name}</td>
+            <td class="p-2.5"><div class="font-medium">${sku.sku_name}</div><div class="text-xs text-slate-400">${o.sku_id}</div></td>
+            <td class="p-2.5 text-right font-semibold">${o.req_qty}</td>
+            <td class="p-2.5">${o.pickup_date}</td>
+            <td class="p-2.5">${statusBadge(o.status)}</td>
+            <td class="p-2.5">
+              ${canConfirm
+                ? `<button onclick="confirmPickup('${o.order_id}', ${o.req_qty})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg">กดรับของแล้ว</button>`
+                : (o.status === 'รับของแล้ว' ? `<span class="text-xs text-slate-500">รับจริง ${o.actual_pickup_qty || o.req_qty}</span>` : '<span class="text-xs text-slate-400">รอคลังจัดเตรียม</span>')}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function confirmPickup(orderId, reqQty) {
+      const actual = prompt('กรอกจำนวนที่สาขารับจริง:', reqQty);
+      if (actual === null || actual === '') return;
+      await postAction('updateOrderStatus', { order_id: orderId, status: 'รับของแล้ว', actual_pickup_qty: Number(actual) });
+    }
+
+    // --- 2. PURCHASING ---
+    function renderPurchasingSummary() {
+      const tbody = document.getElementById('purchasing-summary-body');
+      tbody.innerHTML = db.master.map(m => {
+        const activeOrders = db.orders.filter(o => String(o.sku_id) === String(m.sku_id) && o.status !== 'รับของแล้ว');
+        const totalReq = activeOrders.reduce((s, o) => s + Number(o.req_qty || 0), 0);
+        const stock = Number(m.stock_i15 || 0);
+        const safety = Number(m.safety_stock || 0);
+        const netAfterReq = stock - totalReq;
+        const needOrder = netAfterReq < safety;
+        const suggestedQty = Math.max(0, (safety + totalReq) - stock + 20);
+
+        return `
+          <tr>
+            <td class="p-2.5"><div class="font-medium">${m.sku_name}</div><div class="text-xs text-slate-400">${m.sku_id} • ${m.supplier}</div></td>
+            <td class="p-2.5 text-right font-semibold">${stock}</td>
+            <td class="p-2.5 text-right">${safety}</td>
+            <td class="p-2.5 text-right font-bold text-blue-700">${totalReq}</td>
+            <td class="p-2.5">
+              ${needOrder
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">ต่ำกว่าเกณฑ์ (ควรสั่งซื้อ)</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">สต็อกพอจ่าย</span>`}
+            </td>
+            <td class="p-2.5">
+              <button onclick="prefillPO('${m.sku_id}', ${suggestedQty || 50}, ${totalReq})" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium px-3 py-1.5 rounded-lg border border-indigo-200">
+                สร้างแผน PO
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function prefillPO(skuId, orderQty, fastMoveQty) {
+      document.getElementById('po-sku').value = skuId;
+      document.getElementById('po-order-qty').value = Math.max(orderQty, fastMoveQty);
+      document.getElementById('po-fast-qty').value = fastMoveQty;
+      calcPOSplit();
+      document.getElementById('po-order-qty').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function calcPOSplit() {
+      const orderQty = Number(document.getElementById('po-order-qty').value || 0);
+      const fastQty = Number(document.getElementById('po-fast-qty').value || 0);
+      document.getElementById('po-putaway-qty').value = Math.max(0, orderQty - fastQty);
+    }
+
+    async function submitPO(e) {
+      e.preventDefault();
+      await postAction('addPO', {
+        sku_id: document.getElementById('po-sku').value,
+        order_qty: Number(document.getElementById('po-order-qty').value),
+        eta_date: document.getElementById('po-eta').value,
+        fast_move_qty: Number(document.getElementById('po-fast-qty').value),
+        putaway_qty: Number(document.getElementById('po-putaway-qty').value),
+        actual_received_qty: ''
+      });
+    }
+
+    // --- 3. WAREHOUSE ---
+    function renderWarehouse() {
+      // 3.1 Aging Alert (> 5 days in FAST_MOVE)
+      const today = new Date();
+      const overdueLots = db.lots.filter(l => {
+        if (l.zone !== 'FAST_MOVE' || !l.staged_date) return false;
+        const diffDays = Math.floor((today - new Date(l.staged_date)) / 86400000);
+        l._days = diffDays;
+        return diffDays > 5;
+      });
+      const alertBox = document.getElementById('aging-alert-box');
+      if (overdueLots.length) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('aging-alert-list').innerHTML = overdueLots.map(l => {
+          const sku = getSkuInfo(l.sku_id);
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-lg border border-red-200">
+              <div class="text-xs">
+                <span class="font-bold text-red-700">ค้าง ${l._days} วัน</span> •
+                <span class="font-semibold">${sku.sku_name}</span> (ลอต ${l.lot_id} • จำนวน ${l.qty})
+                <span class="text-slate-500">วางตั้งแต่ ${l.staged_date} → เก็บแบบ ${sku.storage_type} (${sku.equipment_note})</span>
+              </div>
+              <button onclick="moveLotToMain('${l.lot_id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg">
+                ย้ายเก็บขึ้นชั้นวางแล้ว
+              </button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      // 3.2 Inbound PO Split
+      const inboundBody = document.getElementById('wh-inbound-body');
+      if (!db.pos.length) {
+        inboundBody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">ยังไม่มีแผน PO เข้า (ลองสร้างจากแท็บ 2. ฝ่ายจัดซื้อ)</td></tr>';
+      } else {
+        inboundBody.innerHTML = [...db.pos].reverse().map(p => {
+          const sku = getSkuInfo(p.sku_id);
+          return `
+            <tr>
+              <td class="p-2.5"><div class="font-mono text-xs font-semibold">${p.po_no}</div><div class="text-xs text-slate-500">ETA: ${p.eta_date}</div></td>
+              <td class="p-2.5"><div class="font-medium">${sku.sku_name}</div><div class="text-xs text-slate-400">${p.sku_id}</div></td>
+              <td class="p-2.5 text-right font-semibold">${p.order_qty}</td>
+              <td class="p-2.5 text-right font-bold text-amber-700 bg-amber-50">${p.fast_move_qty}</td>
+              <td class="p-2.5 text-right font-bold text-emerald-700 bg-emerald-50">${p.putaway_qty}</td>
+              <td class="p-2.5 text-xs"><span class="font-semibold">${sku.storage_type}</span><br><span class="text-slate-500">${sku.equipment_note}</span></td>
+              <td class="p-2.5">
+                ${p.actual_received_qty !== '' && p.actual_received_qty !== undefined
+                  ? `<span class="text-xs font-semibold text-emerald-700">รับจริงแล้ว: ${p.actual_received_qty}</span>`
+                  : `<button onclick="receivePO('${p.po_no}', ${p.order_qty})" class="bg-slate-900 hover:bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg">บันทึกยอดรับจริง</button>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 3.3 Picking Queue sorted by pickup_date + FEFO/FIFO Lot recommendation
+      const pickBody = document.getElementById('wh-picking-body');
+      const activeQueue = [...db.orders].filter(o => o.status !== 'รับของแล้ว').sort((a, b) => String(a.pickup_date).localeCompare(String(b.pickup_date)));
+      if (!activeQueue.length) {
+        pickBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">ไม่มีคิวรอจัดเตรียม</td></tr>';
+      } else {
+        pickBody.innerHTML = activeQueue.map(o => {
+          const sku = getSkuInfo(o.sku_id);
+          const candidateLots = db.lots
+            .filter(l => String(l.sku_id) === String(o.sku_id) && l.zone !== 'HOLD_CLAIM')
+            .sort((a, b) => String(a.exp_date || '9999').localeCompare(String(b.exp_date || '9999')));
+          const recLot = candidateLots[0];
+          const lotText = recLot
+            ? `<div class="font-semibold text-xs text-blue-700">${recLot.lot_id} (${sku.control_mode})</div><div class="text-xs text-slate-500">EXP: ${recLot.exp_date} • โซน ${recLot.zone}</div>`
+            : `<span class="text-xs text-slate-400">หยิบตามเกณฑ์ ${sku.control_mode}</span>`;
+
+          const nextMap = { 'รอจัดซื้อ': 'รับยอด', 'รับยอด': 'กำลังจัดเตรียม', 'กำลังจัดเตรียม': 'พร้อมเข้ารับ' };
+          const nextSt = nextMap[o.status];
+
+          return `
+            <tr>
+              <td class="p-2.5"><div class="font-semibold text-xs">${o.pickup_date}</div><div class="text-xs text-slate-600">${o.branch_name}</div></td>
+              <td class="p-2.5"><div class="font-medium">${sku.sku_name}</div><div class="text-xs text-slate-500">จำนวน: <b>${o.req_qty}</b></div></td>
+              <td class="p-2.5">${lotText}</td>
+              <td class="p-2.5">${statusBadge(o.status)}</td>
+              <td class="p-2.5">
+                ${nextSt
+                  ? `<button onclick="advanceOrder('${o.order_id}', '${nextSt}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg">เปลี่ยนเป็น "${nextSt}"</button>`
+                  : `<span class="text-xs text-emerald-700 font-medium">รอสาขากดรับ</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    async function moveLotToMain(lotId) {
+      await postAction('moveLotToMain', { lot_id: lotId });
+    }
+
+    async function receivePO(poNo, orderQty) {
+      const actual = prompt('กรอกจำนวนที่รถมาส่งจริง:', orderQty);
+      if (actual === null || actual === '') return;
+      await postAction('updatePOReceived', { po_no: poNo, actual_received_qty: Number(actual) });
+    }
+
+    async function advanceOrder(orderId, nextStatus) {
+      await postAction('updateOrderStatus', { order_id: orderId, status: nextStatus });
+    }
+
+    // --- 4. SCAN & CLAIM ---
+    function startScanner() {
+      document.getElementById('btn-start-cam').classList.add('hidden');
+      document.getElementById('btn-stop-cam').classList.remove('hidden');
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 150 } },
+        (decodedText) => {
+          document.getElementById('scan-barcode').value = decodedText;
+          stopScanner();
+          lookupBarcode();
+          showToast('อ่านบาร์โค้ดสำเร็จ: ' + decodedText);
+        }
+      ).catch(err => {
+        showToast('เปิดกล้องไม่สำเร็จ (ต้องเปิดผ่าน HTTPS และอนุญาตกล้อง)', true);
+        stopScanner();
+      });
+    }
+
+    function stopScanner() {
+      document.getElementById('btn-start-cam').classList.remove('hidden');
+      document.getElementById('btn-stop-cam').classList.add('hidden');
+      if (html5QrCode) {
+        html5QrCode.stop().then(() => html5QrCode.clear()).catch(() => {});
+        html5QrCode = null;
+      }
+    }
+
+    function lookupBarcode() {
+      const code = document.getElementById('scan-barcode').value.trim();
+      const foundBox = document.getElementById('scan-found-box');
+      const unmappedBox = document.getElementById('scan-unmapped-box');
+      if (!code) {
+        foundBox.classList.add('hidden');
+        unmappedBox.classList.add('hidden');
+        return;
+      }
+      const mapped = db.barcodes.find(b => String(b.barcode).trim() === code);
+      if (mapped) {
+        const sku = getSkuInfo(mapped.sku_id);
+        currentMappedSku = mapped;
+        document.getElementById('found-sku-name').textContent = `${sku.sku_id} — ${sku.sku_name}`;
+        document.getElementById('found-sku-meta').textContent = `หน่วย: ${mapped.uom} (บรรจุ ${mapped.pack_size}) • วิธีเก็บ: ${sku.storage_type} (${sku.equipment_note})`;
+        foundBox.classList.remove('hidden');
+        unmappedBox.classList.add('hidden');
+      } else {
+        currentMappedSku = null;
+        foundBox.classList.add('hidden');
+        unmappedBox.classList.remove('hidden');
+      }
+    }
+
+    function toggleClaimFields() {
+      const isClaim = document.getElementById('scan-action').value === 'CLAIM';
+      document.getElementById('claim-extra-fields').classList.toggle('hidden', !isClaim);
+    }
+
+    async function submitBarcodeMap(e) {
+      e.preventDefault();
+      const code = document.getElementById('scan-barcode').value.trim();
+      const ok = await postAction('addBarcodeMap', {
+        barcode: code,
+        sku_id: document.getElementById('map-sku').value,
+        uom: document.getElementById('map-uom').value,
+        pack_size: Number(document.getElementById('map-pack').value)
+      });
+      if (ok) lookupBarcode();
+    }
+
+    async function submitScanLog(e) {
+      e.preventDefault();
+      if (!currentMappedSku) return;
+      const actionType = document.getElementById('scan-action').value;
+      const photoFile = document.getElementById('claim-photo').files[0];
+      await postAction('addScanClaimLog', {
+        action_type: actionType,
+        barcode: document.getElementById('scan-barcode').value.trim(),
+        sku_id: currentMappedSku.sku_id,
+        qty: Number(document.getElementById('scan-qty').value),
+        claim_group: actionType === 'CLAIM' ? document.getElementById('claim-group').value : '-',
+        photo_url: photoFile ? ('แนบรูป: ' + photoFile.name) : '-',
+        actor: document.getElementById('scan-actor').value
+      });
+    }
+
+    function renderScanLogs() {
+      const tbody = document.getElementById('scan-log-body');
+      if (!db.logs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">ยังไม่มีประวัติการสแกน</td></tr>';
+        return;
+      }
+      tbody.innerHTML = [...db.logs].reverse().slice(0, 15).map(l => {
+        const sku = getSkuInfo(l.sku_id);
+        const badge = l.action_type === 'CLAIM' ? 'bg-red-100 text-red-700' : (l.action_type === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700');
+        return `
+          <tr>
+            <td class="p-2.5 text-xs text-slate-500">${l.timestamp}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${badge}">${l.action_type}</span></td>
+            <td class="p-2.5"><div class="font-medium">${sku.sku_name}</div><div class="text-xs font-mono text-slate-400">${l.barcode}</div></td>
+            <td class="p-2.5 text-right font-bold">${l.qty}</td>
+            <td class="p-2.5 text-xs">${l.claim_group} <span class="text-slate-400">${l.photo_url !== '-' ? '• ' + l.photo_url : ''}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- 5. FORECAST ---
+    function renderForecast() {
+      const ctx = document.getElementById('forecastChart');
+      if (!ctx) return;
+      const liveTotal = db.orders.reduce((s, o) => s + Number(o.req_qty || 0), 0);
+      const weeks = ['สัปดาห์ -4', 'สัปดาห์ -3', 'สัปดาห์ -2', 'สัปดาห์ -1', 'สัปดาห์ปัจจุบัน (Live)', 'คาดการณ์สัปดาห์หน้า'];
+      const hist = [110, 135, 125, 150];
+      const currentWeekVal = liveTotal > 0 ? liveTotal : 140;
+      const movingAvg = Math.round((hist[1] + hist[2] + hist[3] + currentWeekVal) / 4);
+
+      if (forecastChartInstance) forecastChartInstance.destroy();
+      forecastChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: weeks,
+          datasets: [{
+            label: 'ยอดเบิกรวมทุกสาขา (หน่วย)',
+            data: [...hist, currentWeekVal, movingAvg],
+            backgroundColor: ['#cbd5e1', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#2563eb', '#10b981'],
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      document.getElementById('forecast-summary').innerHTML = `
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">ยอดเบิกสัปดาห์ปัจจุบัน (Live)</div><div class="text-xl font-bold text-blue-700">${currentWeekVal} หน่วย</div></div>
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200"><div class="text-xs text-emerald-700">ค่าเฉลี่ยเคลื่อนที่ 4 สัปดาห์ (แนะนำสั่ง)</div><div class="text-xl font-bold text-emerald-700">${movingAvg} หน่วย</div></div>
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200"><div class="text-xs text-amber-800">เผื่อ Safety Buffer (+15%)</div><div class="text-xl font-bold text-amber-800">${Math.round(movingAvg * 1.15)} หน่วย</div></div>
+      `;
+    }
+  </script>
+</body>
+</html>
