@@ -3,18 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WMS Coordination Beta v4.2</title>
+  <title>WMS Coordination Beta v4.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
-    .tab-btn.active { background-color: #0f172a; color: #ffffff; }
-    .subtab-btn.active { background-color: #2563eb; color: #ffffff; border-color: #2563eb; }
+    :root {
+      --accent-header: #0f172a;
+      --accent-primary: #2563eb;
+      --accent-primary-hover: #1d4ed8;
+    }
+    html.large-text { font-size: 18px; }
+    body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; transition: background-color 0.2s, color 0.2s; }
+    .theme-header { background-color: var(--accent-header); }
+    .accent-btn { background-color: var(--accent-primary); color: #ffffff; transition: background-color 0.15s; }
+    .accent-btn:hover:not(:disabled) { background-color: var(--accent-primary-hover); }
+    .tab-btn.active { background-color: var(--accent-header); color: #ffffff; }
+    .subtab-btn.active { background-color: var(--accent-primary); color: #ffffff; border-color: var(--accent-primary); }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    .svg-slot { cursor: pointer; transition: filter 0.15s ease, opacity 0.15s ease; }
+
+    /* Interactive SVG Blueprint */
+    .svg-slot { cursor: pointer; transition: filter 0.15s ease; }
     .svg-slot:hover { filter: brightness(1.18); stroke: #0f172a; stroke-width: 1.8px; }
     .svg-slot.highlighted {
       fill: #f97316 !important;
@@ -28,30 +39,61 @@
       0%, 100% { filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.95)); }
       50% { filter: drop-shadow(0 0 11px rgba(249, 115, 22, 0.4)); }
     }
+
+    /* Dark Mode Overrides */
+    body.dark-mode { background-color: #0b1120; color: #e2e8f0; }
+    body.dark-mode .bg-white { background-color: #1e293b !important; color: #f1f5f9; }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/50,
+    body.dark-mode .bg-slate-50\/60,
+    body.dark-mode .bg-slate-100 { background-color: #0f172a !important; color: #cbd5e1; }
+    body.dark-mode .bg-blue-50,
+    body.dark-mode .bg-blue-50\/40,
+    body.dark-mode .bg-blue-50\/50 { background-color: #172554 !important; border-color: #1d4ed8 !important; }
+    body.dark-mode .bg-indigo-50\/70 { background-color: #1e1b4b !important; border-color: #4338ca !important; }
+    body.dark-mode .bg-amber-50 { background-color: #451a03 !important; border-color: #b45309 !important; }
+    body.dark-mode .bg-emerald-50 { background-color: #064e3b !important; border-color: #059669 !important; }
+    body.dark-mode .bg-red-50 { background-color: #450a0a !important; border-color: #b91c1c !important; }
+    body.dark-mode .border-slate-100,
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-300 { border-color: #334155 !important; }
+    body.dark-mode .divide-slate-100 > * + * { border-color: #334155 !important; }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 { color: #f8fafc !important; }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
+    body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    body.dark-mode .text-blue-900, body.dark-mode .text-blue-800 { color: #93c5fd !important; }
+    body.dark-mode .text-indigo-950, body.dark-mode .text-indigo-700 { color: #c7d2fe !important; }
+    body.dark-mode .text-amber-900, body.dark-mode .text-amber-800 { color: #fde68a !important; }
+    body.dark-mode .text-red-800, body.dark-mode .text-red-700 { color: #fca5a5 !important; }
+    body.dark-mode .text-emerald-700 { color: #6ee7b7 !important; }
+    body.dark-mode input, body.dark-mode select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    body.dark-mode #map-overview-wrap { background-color: #ffffff !important; border-color: #475569 !important; }
   </style>
 </head>
 <body class="text-slate-800 pb-16">
 
   <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 theme-header">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5">
       <div class="text-center space-y-1">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-900 text-white font-bold text-lg mb-1">WMS</div>
-        <h1 class="text-xl font-bold text-slate-900">WMS Coordination Beta v4.2</h1>
-        <p class="text-xs text-slate-500">ผังจริง Warehouse B - PWC • ปันส่วนยอด • เคลมรูป Drive • Forecast & ROP</p>
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl theme-header text-white font-bold text-lg mb-1">WMS</div>
+        <h1 class="text-xl font-bold text-slate-900">WMS Coordination Beta v4.3</h1>
+        <p class="text-xs text-slate-500">ผังจริง PWC • เสียงเตือนออเดอร์เข้า 5 แบบ • ธีมสว่าง/มืด • ตั้งค่าครบ</p>
       </div>
 
       <form onsubmit="handleLogin(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อผู้ใช้ (Username)</label>
-          <input type="text" id="login-user" placeholder="เช่น branch1, purchasing, warehouse, admin" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" required />
+          <input type="text" id="login-user" placeholder="เช่น branch1, purchasing, warehouse, admin" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" required />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">รหัสผ่าน (Password)</label>
-          <input type="password" id="login-pass" placeholder="รหัสผ่าน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" required />
+          <input type="password" id="login-pass" placeholder="รหัสผ่าน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" required />
         </div>
         <p id="login-error" class="hidden text-xs text-red-600 font-medium"></p>
-        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm py-2.5 rounded-xl transition">เข้าสู่ระบบ</button>
+        <button type="submit" class="w-full accent-btn font-medium text-sm py-2.5 rounded-xl">เข้าสู่ระบบ</button>
       </form>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
@@ -69,8 +111,8 @@
           <button type="button" onclick="quickFill('warehouse','1234')" class="flex justify-between items-center px-2.5 py-1.5 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-left">
             <span><b>ฝ่ายคลังสินค้า</b> (ผัง PWC, สแกน, เคลม)</span><span class="font-mono text-slate-500">warehouse / 1234</span>
           </button>
-          <button type="button" onclick="quickFill('admin','9999')" class="flex justify-between items-center px-2.5 py-1.5 bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-left">
-            <span><b>Dev / Admin</b> (เห็นครบทุกฝ่าย)</span><span class="font-mono text-slate-300">admin / 9999</span>
+          <button type="button" onclick="quickFill('admin','9999')" class="flex justify-between items-center px-2.5 py-1.5 theme-header text-white hover:opacity-90 rounded-lg text-left">
+            <span><b>Dev / Admin</b> (เห็นครบทุกฝ่าย + Reset Demo)</span><span class="font-mono text-slate-300">admin / 9999</span>
           </button>
         </div>
       </div>
@@ -79,15 +121,19 @@
 
   <!-- ==================== MAIN APP SHELL ==================== -->
   <div id="app-shell" class="hidden">
-    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <header class="theme-header text-white sticky top-0 z-30 shadow-md transition-colors">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-base md:text-lg font-semibold tracking-tight">WMS Coordination Beta v4.2</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base md:text-lg font-semibold tracking-tight">WMS Coordination Beta v4.3</h1>
+            <span id="live-sync-pill" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">● Auto 30s</span>
+          </div>
           <p id="user-role-badge" class="text-xs text-emerald-300 font-medium"></p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="loadAllData(this)" id="refreshBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-medium px-3 py-2 rounded-lg transition">รีเฟรชข้อมูล</button>
-          <button onclick="handleLogout()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium px-3 py-2 rounded-lg transition">ออกจากระบบ</button>
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button onclick="openSettingsModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-medium px-3 py-2 rounded-lg transition" title="ตั้งค่าระบบ ธีม สี และเสียงแจ้งเตือน">⚙️ ตั้งค่า</button>
+          <button onclick="loadAllData(this, false)" id="refreshBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-medium px-3 py-2 rounded-lg transition">รีเฟรช</button>
+          <button onclick="handleLogout()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-lg transition">ออก</button>
         </div>
       </div>
 
@@ -109,7 +155,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
           <div>
             <h2 class="text-base font-semibold">สร้างบิลขอเบิกสินค้า (ผู้ดูแลสาขา)</h2>
-            <p class="text-xs text-slate-500">กฎแจ้งล่วงหน้า 2–3 วัน (ต่ำกว่า 2 วันติดป้าย "สั่งด่วน/แทรกคิว") • หักจองตามลำดับก่อน-หลัง (FCFS)</p>
+            <p class="text-xs text-slate-500" id="br-cutoff-desc">กฎแจ้งล่วงหน้า 2 วัน (ต่ำกว่าเกณฑ์ติดป้าย "สั่งด่วน/แทรกคิว") • หักจองตามลำดับก่อน-หลัง (FCFS)</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -135,7 +181,7 @@
               <input type="number" id="br-qty" min="1" value="10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
             </div>
             <div class="md:col-span-3">
-              <button type="button" onclick="addToCart()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg">+ เพิ่มลงบิลนี้</button>
+              <button type="button" onclick="addToCart()" class="w-full theme-header hover:opacity-90 text-white text-sm font-medium px-4 py-2 rounded-lg">+ เพิ่มลงบิลนี้</button>
             </div>
           </div>
 
@@ -146,7 +192,7 @@
             </div>
             <div id="cart-list" class="space-y-2 text-sm text-slate-500"></div>
             <div class="pt-2 border-t border-blue-200 flex justify-end">
-              <button type="button" onclick="submitBranchBill(this)" id="btn-submit-bill" disabled class="bg-blue-600 disabled:bg-slate-300 hover:bg-blue-700 text-white font-medium text-sm px-6 py-2.5 rounded-lg transition">
+              <button type="button" onclick="submitBranchBill(this)" id="btn-submit-bill" disabled class="accent-btn disabled:bg-slate-400 font-medium text-sm px-6 py-2.5 rounded-lg">
                 สรุปบิล & ส่งคำสั่งเบิกเข้าระบบ
               </button>
             </div>
@@ -243,7 +289,7 @@
               <input type="date" id="po-eta" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
             </div>
             <div class="md:col-span-2 flex items-end">
-              <button type="submit" id="po-submit-btn" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-6 py-2.5 rounded-lg">
+              <button type="submit" id="po-submit-btn" class="w-full md:w-auto accent-btn font-medium text-sm px-6 py-2.5 rounded-lg">
                 ออก PO & ส่งแผนแจ้งคลังล่วงหน้า
               </button>
             </div>
@@ -259,24 +305,21 @@
         </div>
 
         <div id="wh-view-active" class="space-y-5">
-
-          <!-- INTERACTIVE REAL LAYOUT: Location in Warehouse B - PWC -->
           <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-semibold">Location in Warehouse B - PWC (ผังคลังสินค้าจริง)</h2>
-                <p class="text-xs text-slate-500">คลิกที่ชื่อแถว (`1A`–`12A`), ช่องย่อย, `1F`, `2F`, `3F` หรือโซน `Fast-Move` / `Shipping` เพื่อดูรายละเอียดสินค้าได้ทันที</p>
+                <p class="text-xs text-slate-500">คลิกที่ชื่อแถว (1A–12A), ช่องย่อย, 1F, 2F, 3F หรือโซน Fast-Move / Shipping เพื่อดูรายละเอียดสินค้าได้ทันที</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs">
-                  <button type="button" onclick="setMapMode('overview')" id="map-mode-overview" class="px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white">ผังจริง PWC</button>
+                  <button type="button" onclick="setMapMode('overview')" id="map-mode-overview" class="px-2.5 py-1 rounded-md font-medium theme-header text-white">ผังจริง PWC</button>
                   <button type="button" onclick="setMapMode('focus')" id="map-mode-focus" class="px-2.5 py-1 rounded-md font-medium text-slate-600">โหมดซูม (มือถือ)</button>
                 </div>
                 <button type="button" onclick="clearMapHighlight()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">ล้างไฮไลต์</button>
               </div>
             </div>
 
-            <!-- Legend -->
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
               <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs inline-block bg-[#5b9bd5] border border-slate-700"></i>โซน R (7A–4B: E/W/PVC)</span>
               <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs inline-block bg-[#15803d] border border-slate-700"></i>โซน R (4A–1A: J/A) & 2F</span>
@@ -285,32 +328,27 @@
               <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block bg-white border-2 border-slate-900"></i>จุดขาว = ช่องที่มีสินค้าในระบบ</span>
             </div>
 
-            <!-- OVERVIEW MODE: Exact SVG Blueprint matching Warehouse B - PWC -->
             <div id="map-overview-wrap" class="border border-slate-200 rounded-xl p-2 md:p-3 bg-white overflow-x-auto">
               <div id="pwc-svg-container" class="min-w-[700px] max-w-[960px] mx-auto"></div>
             </div>
 
-            <!-- FOCUS / MOBILE ZOOM MODE -->
             <div id="map-focus-wrap" class="hidden space-y-3">
               <div id="map-focus-content" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600"></div>
             </div>
 
-            <!-- Detail Inspector Panel -->
             <div id="map-info-panel" class="bg-slate-100 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700">
               คลิกที่โซน/ช่องย่อยบนผัง หรือกดปุ่ม <b>"📍 ดูพิกัดบนผัง"</b> ที่รายการด้านล่าง เพื่อดูรายละเอียดสินค้าและเส้นทางเดินหยิบ
             </div>
           </div>
 
-          <!-- 2-Tier Fast-Move Aging Monitor -->
           <div id="aging-monitor-box" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-slate-900">สถานะสินค้าในโซน Fast-Move / พื้นที่เตรียมขึ้นรถ (Aging Monitor)</h3>
-              <span class="text-xs text-slate-500">เหลือง: ค้าง 2–5 วัน • แดง: เกิน 5 วันต้องเก็บขึ้นชั้นทันที</span>
+              <span class="text-xs text-slate-500" id="fm-threshold-desc">เหลือง: ค้าง 2–5 วัน • แดง: เกิน 5 วันต้องเก็บขึ้นชั้นทันที</span>
             </div>
             <div id="aging-alert-list" class="space-y-2"></div>
           </div>
 
-          <!-- Active Inbound POs -->
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
             <h2 class="text-base font-semibold mb-1">1. แผนรับของเข้าล่วงหน้าจาก Supplier (ระบุช่องเก็บ Put-away & Lot/EXP)</h2>
             <p class="text-xs text-slate-500 mb-3">คลังเห็นชัดทันทีว่าของลงรถต้องกันไว้ Fast-Move เท่าไหร่ และส่วนที่เหลือยกไปเก็บช่องไหน</p>
@@ -332,7 +370,6 @@
             </div>
           </div>
 
-          <!-- Active Outbound Bills -->
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
             <h2 class="text-base font-semibold mb-1">2. คิวจัดเตรียมของให้สาขาตามบิล (เรียงเส้นทางเดินหยิบตามผังจริง PWC)</h2>
             <p class="text-xs text-slate-500 mb-3">เรียงรายการหยิบจากโซนใกล้พื้นที่จัดส่ง (1F → 2F → 1A→7A → 8A→12A → 3F) เพื่อลดการเดินย้อน</p>
@@ -340,7 +377,6 @@
           </div>
         </div>
 
-        <!-- WH HISTORY VIEW -->
         <div id="wh-view-history" class="hidden space-y-5">
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
             <h2 class="text-base font-semibold mb-3">ประวัติ PO ที่รับของเข้าคลังแล้ว</h2>
@@ -456,7 +492,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
           <div>
             <h2 class="text-base font-semibold">3. กระดานติดตามเคสค้างเคลม & อนุมัติตัดยอดบัญชี/ภาษี (Claim Aging Tracker)</h2>
-            <p class="text-xs text-slate-500">เหลือง: ค้าง 7–14 วัน • แดง: ค้างเกิน 14 วัน • กดเปิดดูรูปหลักฐานบน Google Drive ได้โดยตรง</p>
+            <p class="text-xs text-slate-500" id="claim-threshold-desc">เหลือง: ค้าง 7–14 วัน • แดง: ค้างเกิน 14 วัน • กดเปิดดูรูปหลักฐานบน Google Drive ได้โดยตรง</p>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
@@ -523,38 +559,174 @@
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm"></div>
 
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl border border-slate-200">
+      <div class="sticky top-0 theme-header text-white px-5 py-3.5 flex items-center justify-between z-10">
+        <div>
+          <h3 class="text-base font-semibold">⚙️ ตั้งค่าระบบ (Settings & Preferences)</h3>
+          <p class="text-xs text-slate-300">ปรับธีม สี เสียงแจ้งเตือนออเดอร์เข้า เกณฑ์เตือน และเครื่องมือ Admin</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white text-sm px-2.5 py-1 rounded-lg bg-white/15">ปิด ✕</button>
+      </div>
+
+      <div class="p-5 space-y-6 text-sm">
+        <!-- 1. Appearance -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. หน้าตาและธีม (Appearance)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div><div class="font-semibold text-xs">โหมดมืด (Dark Mode)</div><div class="text-[11px] text-slate-500">ถนอมสายตาตอนใช้งานต่อเนื่อง</div></div>
+              <input type="checkbox" id="set-darkmode" onchange="previewSettings()" class="w-5 h-5 accent-blue-600 cursor-pointer" />
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div><div class="font-semibold text-xs">โหมดตัวอักษรใหญ่</div><div class="text-[11px] text-slate-500">อ่านง่ายขึ้นสำหรับหน้างานคลัง</div></div>
+              <input type="checkbox" id="set-largetext" onchange="previewSettings()" class="w-5 h-5 accent-blue-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div class="font-semibold text-xs">พาเลทสีหลักของระบบ (Color Palette)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <button type="button" onclick="selectPalette('slate')" id="pal-slate" class="pal-btn flex items-center gap-2 p-2 rounded-lg border-2 bg-white">
+                <span class="w-4 h-4 rounded-full bg-[#0f172a] inline-block"></span><span>Slate</span>
+              </button>
+              <button type="button" onclick="selectPalette('emerald')" id="pal-emerald" class="pal-btn flex items-center gap-2 p-2 rounded-lg border-2 bg-white">
+                <span class="w-4 h-4 rounded-full bg-[#065f46] inline-block"></span><span>Agro Green</span>
+              </button>
+              <button type="button" onclick="selectPalette('indigo')" id="pal-indigo" class="pal-btn flex items-center gap-2 p-2 rounded-lg border-2 bg-white">
+                <span class="w-4 h-4 rounded-full bg-[#312e81] inline-block"></span><span>Indigo</span>
+              </button>
+              <button type="button" onclick="selectPalette('amber')" id="pal-amber" class="pal-btn flex items-center gap-2 p-2 rounded-lg border-2 bg-white">
+                <span class="w-4 h-4 rounded-full bg-[#92400e] inline-block"></span><span>Warehouse</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">มุมมองแผนผังเริ่มต้น</label>
+              <select id="set-mapmode" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <option value="overview">ผังจริง PWC เต็มรูป</option>
+                <option value="focus">โหมดซูมการ์ด (เหมาะกับมือถือ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">ดึงข้อมูลอัตโนมัติ (Auto-Refresh)</label>
+              <select id="set-autorefresh" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <option value="0">ปิด (กดรีเฟรชเอง)</option>
+                <option value="15">ทุก 15 วินาที (แนะนำตอนสาธิตสด)</option>
+                <option value="30">ทุก 30 วินาที</option>
+                <option value="60">ทุก 60 วินาที</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Audio Alerts & Scanner -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. เสียงแจ้งเตือนออเดอร์เข้า & เครื่องสแกน</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div><div class="font-semibold text-xs">เสียงแจ้งเตือนออเดอร์เข้า / พร้อมรับ</div><div class="text-[11px] text-slate-500">ดังเมื่อมีบิล/PO ใหม่เข้ามาระหว่างเปิดจอ</div></div>
+              <input type="checkbox" id="set-order-sound" class="w-5 h-5 accent-blue-600 cursor-pointer" />
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div><div class="font-semibold text-xs">เสียง Beep ตอนสแกนบาร์โค้ด</div><div class="text-[11px] text-slate-500">เสียงยืนยัน/เตือนหยิบผิดรายการ</div></div>
+              <input type="checkbox" id="set-scan-beep" class="w-5 h-5 accent-blue-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="p-3.5 bg-blue-50/50 rounded-xl border border-blue-200 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">รูปแบบเสียงแจ้งเตือนออเดอร์เข้า (5 แบบ)</label>
+                <select id="set-sound-style" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                  <option value="chime">1. ติ๊ง-ต่อง นุ่มนวล (Soft Chime)</option>
+                  <option value="bell">2. กระดิ่งร้านค้า (Shop Bell)</option>
+                  <option value="radar">3. สัญญาณคลังสินค้า (Warehouse Radar)</option>
+                  <option value="arcade">4. ปิ๊งป่อง เรโทร (Retro Pop)</option>
+                  <option value="urgent">5. ไซเรนคลังเสียงดังชัด (Alert Horn)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">หน่วงเวลากันยิงบาร์โค้ดซ้ำ</label>
+                <select id="set-scandelay" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                  <option value="800">เร็ว (0.8 วินาที)</option>
+                  <option value="1300">มาตรฐาน (1.3 วินาที)</option>
+                  <option value="2000">ช้า/ปลอดภัย (2.0 วินาที)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="testSelectedSound('normal')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg">🔔 ทดสอบเสียงออเดอร์เข้า</button>
+              <button type="button" onclick="testSelectedSound('rush')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg">🚨 ทดสอบเสียงบิลด่วน (RUSH)</button>
+              <button type="button" onclick="playBeep(true, true)" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg">🔊 ทดสอบเสียงสแกน</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-medium text-slate-600 mb-1">ชื่อคนจัดสินค้าเริ่มต้น (Default Picker)</label><input type="text" id="set-picker" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-medium text-slate-600 mb-1">ชื่อคนเช็คสินค้าเริ่มต้น (Default Checker)</label><input type="text" id="set-checker" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs" /></div>
+          </div>
+        </div>
+
+        <!-- 3. Business Thresholds -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">3. เกณฑ์ธุรกิจและสัญญาณเตือน (Business Rules)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div><label class="block text-slate-600 mb-1">สั่งล่วงหน้าขั้นต่ำ (วัน)</label><input type="number" id="set-cutoff" min="0" max="14" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-slate-600 mb-1">Fast-Move เหลือง (วัน)</label><input type="number" id="set-fm-warn" min="1" max="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-slate-600 mb-1">Fast-Move แดง (วัน)</label><input type="number" id="set-fm-crit" min="2" max="60" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-slate-600 mb-1">ค้างเคลม เหลือง (วัน)</label><input type="number" id="set-clm-warn" min="1" max="60" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-slate-600 mb-1">ค้างเคลม แดง (วัน)</label><input type="number" id="set-clm-crit" min="2" max="120" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-slate-600 mb-1">Buffer เผื่อสั่ง PO (หน่วย)</label><input type="number" id="set-po-buffer" min="0" max="500" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          </div>
+        </div>
+
+        <!-- 4. System Status & Admin Tools -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">4. สถานะระบบ & เครื่องมือผู้ดูแล</h4>
+          <div id="settings-sys-status" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600"></div>
+
+          <div id="admin-tools-box" class="hidden bg-red-50 border border-red-200 rounded-xl p-3.5 space-y-2">
+            <div class="font-bold text-xs text-red-800">🛠 โหมด Admin: รีเซ็ตข้อมูลเดโม่พร้อมพรีเซนต์ (1-Click Reset)</div>
+            <p class="text-[11px] text-red-700">ล้างบิลทดสอบ, PO, ประวัติสแกนทั้งหมด และคืนค่าสต็อกสินค้า 25 รายการ + ลอตค้าง Fast-Move + เคสเคลมตัวอย่างกลับเป็นค่าเริ่มต้น</p>
+            <button type="button" onclick="triggerResetDemo(this)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-medium px-4 py-2 rounded-lg">♻️ รีเซ็ตข้อมูลเดโม่ทั้งหมด</button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="resetSettingsToDefault()" class="text-xs text-slate-500 hover:text-red-600 underline">คืนค่าตั้งต้นหน้าตั้งค่า</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-medium">ยกเลิก</button>
+            <button type="button" onclick="saveSettingsFromModal()" class="accent-btn px-5 py-2 rounded-lg text-xs font-medium">บันทึกการตั้งค่า</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== INTEGRATED WAREHOUSE SCAN MODAL ==================== -->
   <div id="wh-scan-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl border border-slate-200">
-      <div class="sticky top-0 bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between z-10">
+      <div class="sticky top-0 theme-header text-white px-5 py-3.5 flex items-center justify-between z-10">
         <div>
           <h3 id="modal-title" class="text-base font-semibold">สแกนตรวจสอบสินค้า</h3>
           <p id="modal-subtitle" class="text-xs text-slate-300"></p>
         </div>
-        <button onclick="closeWhScanModal()" class="text-slate-300 hover:text-white text-sm px-2.5 py-1 rounded-lg bg-slate-800">ปิด ✕</button>
+        <button onclick="closeWhScanModal()" class="text-white/80 hover:text-white text-sm px-2.5 py-1 rounded-lg bg-white/15">ปิด ✕</button>
       </div>
 
       <div class="p-5 space-y-4">
         <div id="modal-lot-exp-box" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 bg-amber-50 p-3 rounded-xl border border-amber-200">
-          <div>
-            <label class="block text-xs font-medium text-amber-900 mb-1">เลขลอตสินค้า (Lot No.)</label>
-            <input type="text" id="modal-lot-no" placeholder="เช่น LOT-2612" class="w-full border border-amber-300 bg-white rounded-lg px-3 py-1.5 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-amber-900 mb-1">วันหมดอายุ (EXP — สำหรับคุม FEFO)</label>
-            <input type="date" id="modal-exp-date" class="w-full border border-amber-300 bg-white rounded-lg px-3 py-1.5 text-sm" />
-          </div>
+          <div><label class="block text-xs font-medium text-amber-900 mb-1">เลขลอตสินค้า (Lot No.)</label><input type="text" id="modal-lot-no" placeholder="เช่น LOT-2612" class="w-full border border-amber-300 bg-white rounded-lg px-3 py-1.5 text-sm" /></div>
+          <div><label class="block text-xs font-medium text-amber-900 mb-1">วันหมดอายุ (EXP — สำหรับคุม FEFO)</label><input type="date" id="modal-exp-date" class="w-full border border-amber-300 bg-white rounded-lg px-3 py-1.5 text-sm" /></div>
         </div>
 
         <div id="modal-picker-checker" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 bg-blue-50 p-3 rounded-xl border border-blue-200">
-          <div>
-            <label class="block text-xs font-medium text-blue-900 mb-1">1. ชื่อคนจัดสินค้า (Picker)</label>
-            <input type="text" id="modal-picker" value="สมชาย (คนจัด)" class="w-full border border-blue-300 bg-white rounded-lg px-3 py-1.5 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-blue-900 mb-1">2. ชื่อคนเช็คสินค้า (Checker)</label>
-            <input type="text" id="modal-checker" value="สมหญิง (คนเช็ค)" class="w-full border border-blue-300 bg-white rounded-lg px-3 py-1.5 text-sm" />
-          </div>
+          <div><label class="block text-xs font-medium text-blue-900 mb-1">1. ชื่อคนจัดสินค้า (Picker)</label><input type="text" id="modal-picker" value="สมชาย (คนจัด)" class="w-full border border-blue-300 bg-white rounded-lg px-3 py-1.5 text-sm" /></div>
+          <div><label class="block text-xs font-medium text-blue-900 mb-1">2. ชื่อคนเช็คสินค้า (Checker)</label><input type="text" id="modal-checker" value="สมหญิง (คนเช็ค)" class="w-full border border-blue-300 bg-white rounded-lg px-3 py-1.5 text-sm" /></div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -577,7 +749,7 @@
             <input type="number" id="modal-qty-step" min="1" value="1" class="w-full border border-blue-300 bg-blue-50 rounded-lg px-2.5 py-2 text-sm font-semibold text-center" />
           </div>
           <div class="col-span-3">
-            <button type="button" onclick="processModalScan()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-lg">+ เพิ่มยอด</button>
+            <button type="button" onclick="processModalScan()" class="w-full accent-btn text-sm font-medium py-2 rounded-lg">+ เพิ่มยอด</button>
           </div>
         </div>
 
@@ -603,19 +775,54 @@
       </div>
     </div>
   </div>
-
-  <script>
+<script>
     // =========================================================================
     // [สำคัญ] วาง URL เว็บแอป (/exec) เดิมของคุณตรงนี้
     // =========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzdp-CWRAFm4P8UNn5lVCfU2ptk4binV-cKGYciQ0F_ia3X_ogyeKDkQz5cy2KAyMJz/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxQT1ICVo9LSsGTJctdGl2rRbughkCgNq-UZ6GlWLMYWTj1bWHEWk_z6JjvNXgzkc15/exec';
 
     const ALL_BRANCHES = ['สาขา A (ขอนแก่นในเมือง)', 'สาขา B (บ้านไผ่)', 'สาขา C (ชุมแพ)', 'สาขา D (น้ำพอง)'];
-
-    // ลำดับเส้นทางเดินหยิบจริงของ Warehouse B - PWC (เริ่มใกล้ Shipping/1F -> โซน R -> โซน M -> 3F)
     const RACK_WALK_ORDER = ['1F','2F','1A','1B','2A','2B','3A','3B','4A','4B','5A','5B','6A','6B','7A','8A','8B','9A','9B','10A','10B','11A','11B','12A','3F'];
 
-    // คำอธิบายหมวดสินค้าประจำแต่ละโซนตามตารางจริง Warehouse B - PWC
+    const PALETTES = {
+      slate:   { header: '#0f172a', primary: '#2563eb', hover: '#1d4ed8' },
+      emerald: { header: '#064e3b', primary: '#059669', hover: '#047857' },
+      indigo:  { header: '#1e1b4b', primary: '#4f46e5', hover: '#4338ca' },
+      amber:   { header: '#78350f', primary: '#d97706', hover: '#b45309' }
+    };
+
+    const DEFAULT_SETTINGS = {
+      darkMode: false,
+      palette: 'slate',
+      largeText: false,
+      defaultMapMode: 'overview',
+      autoRefreshSec: 30,
+      orderSound: true,
+      soundStyle: 'chime',
+      scanBeep: true,
+      scanDelayMs: 1300,
+      defaultPicker: 'สมชาย (คนจัด)',
+      defaultChecker: 'สมหญิง (คนเช็ค)',
+      cutoffDays: 2,
+      fmWarnDays: 2,
+      fmCritDays: 5,
+      claimWarnDays: 7,
+      claimCritDays: 14,
+      poBuffer: 20
+    };
+
+    let settings = loadSettings();
+    let draftPalette = settings.palette;
+    let autoRefreshTimer = null;
+    let lastApiLatencyMs = 0;
+    let lastSyncTimeStr = '-';
+
+    // ตัวติดตามรายการใหม่สำหรับยิงเสียงแจ้งเตือนอัตโนมัติ
+    let hasInitialBaseline = false;
+    let seenBillIds = new Set();
+    let seenPoNos = new Set();
+    let seenReadyBillIds = new Set();
+
     const ZONE_DESC = {
       '1A': 'A เคมีเกษตร (ทวีทอง / ซิดนีย์ / โซตัส / โอไมก้า)',
       '1B': 'A เคมีเกษตร (เอสทีม)',
@@ -661,7 +868,7 @@
     let branchCart = [];
     let branchSubtab = 'active';
     let whSubtab = 'active';
-    let mapMode = 'overview';
+    let mapMode = settings.defaultMapMode;
     let activeHighlightLocs = [];
     let activeHighlightTitle = '';
     let currentTabMappedSku = null;
@@ -672,11 +879,13 @@
     let whModalState = { mode: null, refId: null, items: [], lastUnmappedCode: '', fastMoveQty: 0 };
 
     window.addEventListener('DOMContentLoaded', () => {
-      const plus2Days = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
-      document.getElementById('br-date').value = plus2Days;
-      document.getElementById('po-eta').value = plus2Days;
+      applyVisualSettings(settings);
+      const plusDays = new Date(Date.now() + settings.cutoffDays * 86400000).toISOString().split('T')[0];
+      document.getElementById('br-date').value = plusDays;
+      document.getElementById('po-eta').value = plusDays;
       checkRushDate();
       buildPwcSvgMap();
+      setMapMode(settings.defaultMapMode);
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#br-sku-search') && !e.target.closest('#br-sku-dropdown')) {
@@ -687,6 +896,279 @@
       const saved = localStorage.getItem('wms_v4_user');
       if (saved && USERS[saved]) applyLogin(saved);
     });
+
+    // ==================== SETTINGS & THEME ENGINE ====================
+    function loadSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('wms_v4_settings') || '{}');
+        return { ...DEFAULT_SETTINGS, ...raw };
+      } catch (_) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function applyVisualSettings(cfg) {
+      document.body.classList.toggle('dark-mode', !!cfg.darkMode);
+      document.documentElement.classList.toggle('large-text', !!cfg.largeText);
+      const pal = PALETTES[cfg.palette] || PALETTES.slate;
+      document.documentElement.style.setProperty('--accent-header', pal.header);
+      document.documentElement.style.setProperty('--accent-primary', pal.primary);
+      document.documentElement.style.setProperty('--accent-primary-hover', pal.hover);
+
+      const cutoffDesc = document.getElementById('br-cutoff-desc');
+      if (cutoffDesc) cutoffDesc.textContent = `กฎแจ้งล่วงหน้า ${cfg.cutoffDays} วัน (ต่ำกว่าเกณฑ์ติดป้าย "สั่งด่วน/แทรกคิว") • หักจองตามลำดับก่อน-หลัง (FCFS)`;
+      const fmDesc = document.getElementById('fm-threshold-desc');
+      if (fmDesc) fmDesc.textContent = `เหลือง: ค้าง ${cfg.fmWarnDays}–${cfg.fmCritDays} วัน • แดง: เกิน ${cfg.fmCritDays} วันต้องเก็บขึ้นชั้นทันที`;
+      const clmDesc = document.getElementById('claim-threshold-desc');
+      if (clmDesc) clmDesc.textContent = `เหลือง: ค้าง ${cfg.claimWarnDays}–${cfg.claimCritDays} วัน • แดง: เกิน ${cfg.claimCritDays} วัน • กดเปิดดูรูปหลักฐานบน Google Drive ได้โดยตรง`;
+    }
+
+    function setupAutoRefresh() {
+      if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
+      const pill = document.getElementById('live-sync-pill');
+      const sec = Number(settings.autoRefreshSec || 0);
+      if (sec > 0 && currentUser) {
+        if (pill) { pill.textContent = `● Auto ${sec}s`; pill.classList.remove('hidden'); }
+        autoRefreshTimer = setInterval(() => {
+          if (currentUser && !document.hidden) loadAllData(null, true);
+        }, sec * 1000);
+      } else if (pill) {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function openSettingsModal() {
+      draftPalette = settings.palette;
+      document.getElementById('set-darkmode').checked = !!settings.darkMode;
+      document.getElementById('set-largetext').checked = !!settings.largeText;
+      document.getElementById('set-mapmode').value = settings.defaultMapMode;
+      document.getElementById('set-autorefresh').value = String(settings.autoRefreshSec);
+      document.getElementById('set-order-sound').checked = !!settings.orderSound;
+      document.getElementById('set-sound-style').value = settings.soundStyle;
+      document.getElementById('set-scan-beep').checked = !!settings.scanBeep;
+      document.getElementById('set-scandelay').value = String(settings.scanDelayMs);
+      document.getElementById('set-picker').value = settings.defaultPicker;
+      document.getElementById('set-checker').value = settings.defaultChecker;
+      document.getElementById('set-cutoff').value = settings.cutoffDays;
+      document.getElementById('set-fm-warn').value = settings.fmWarnDays;
+      document.getElementById('set-fm-crit').value = settings.fmCritDays;
+      document.getElementById('set-clm-warn').value = settings.claimWarnDays;
+      document.getElementById('set-clm-crit').value = settings.claimCritDays;
+      document.getElementById('set-po-buffer').value = settings.poBuffer;
+
+      highlightPaletteButtons();
+
+      document.getElementById('settings-sys-status').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div><span class="text-slate-400">API Response:</span> <b class="text-emerald-600">${lastApiLatencyMs} ms</b></div>
+          <div><span class="text-slate-400">อัปเดตล่าสุด:</span> <b>${lastSyncTimeStr}</b></div>
+          <div><span class="text-slate-400">Master SKU:</span> <b>${db.master.length}</b> รายการ</div>
+          <div><span class="text-slate-400">บิล / PO / เคลม:</span> <b>${groupOrdersByBill(db.orders).length} / ${db.pos.length} / ${(db.claims||[]).length}</b></div>
+        </div>
+      `;
+      document.getElementById('admin-tools-box').classList.toggle('hidden', !currentUser || currentUser.role !== 'admin');
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      applyVisualSettings(settings);
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function selectPalette(palKey) {
+      draftPalette = palKey;
+      highlightPaletteButtons();
+      previewSettings();
+    }
+
+    function highlightPaletteButtons() {
+      document.querySelectorAll('.pal-btn').forEach(btn => {
+        const isSel = btn.id === 'pal-' + draftPalette;
+        btn.style.borderColor = isSel ? '#2563eb' : '#cbd5e1';
+        btn.style.boxShadow = isSel ? '0 0 0 2px rgba(37,99,235,0.25)' : 'none';
+      });
+    }
+
+    function previewSettings() {
+      applyVisualSettings({
+        ...settings,
+        darkMode: document.getElementById('set-darkmode').checked,
+        largeText: document.getElementById('set-largetext').checked,
+        palette: draftPalette
+      });
+    }
+
+    function saveSettingsFromModal() {
+      settings = {
+        darkMode: document.getElementById('set-darkmode').checked,
+        palette: draftPalette,
+        largeText: document.getElementById('set-largetext').checked,
+        defaultMapMode: document.getElementById('set-mapmode').value,
+        autoRefreshSec: Number(document.getElementById('set-autorefresh').value || 0),
+        orderSound: document.getElementById('set-order-sound').checked,
+        soundStyle: document.getElementById('set-sound-style').value,
+        scanBeep: document.getElementById('set-scan-beep').checked,
+        scanDelayMs: Number(document.getElementById('set-scandelay').value || 1300),
+        defaultPicker: document.getElementById('set-picker').value.trim() || DEFAULT_SETTINGS.defaultPicker,
+        defaultChecker: document.getElementById('set-checker').value.trim() || DEFAULT_SETTINGS.defaultChecker,
+        cutoffDays: Math.max(0, Number(document.getElementById('set-cutoff').value || 2)),
+        fmWarnDays: Math.max(1, Number(document.getElementById('set-fm-warn').value || 2)),
+        fmCritDays: Math.max(2, Number(document.getElementById('set-fm-crit').value || 5)),
+        claimWarnDays: Math.max(1, Number(document.getElementById('set-clm-warn').value || 7)),
+        claimCritDays: Math.max(2, Number(document.getElementById('set-clm-crit').value || 14)),
+        poBuffer: Math.max(0, Number(document.getElementById('set-po-buffer').value || 20))
+      };
+      localStorage.setItem('wms_v4_settings', JSON.stringify(settings));
+      applyVisualSettings(settings);
+      setMapMode(settings.defaultMapMode);
+      setupAutoRefresh();
+      checkRushDate();
+      renderAll();
+      document.getElementById('settings-modal').classList.add('hidden');
+      showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
+    }
+
+    function resetSettingsToDefault() {
+      if (!confirm('คืนค่าการตั้งค่าหน้าจอ เสียง และเกณฑ์เตือนทั้งหมดกลับเป็นค่าเริ่มต้น?')) return;
+      settings = { ...DEFAULT_SETTINGS };
+      localStorage.setItem('wms_v4_settings', JSON.stringify(settings));
+      applyVisualSettings(settings);
+      setupAutoRefresh();
+      openSettingsModal();
+      renderAll();
+      showToast('คืนค่าตั้งต้นเรียบร้อย');
+    }
+
+    async function triggerResetDemo(btn) {
+      if (!confirm('ยืนยันล้างบิลทดสอบ PO ประวัติสแกนทั้งหมด และคืนค่าสต็อก/ลอต/เคลมตัวอย่างกลับเป็นค่าเริ่มต้น?')) return;
+      await withButtonLoading(btn, 'กำลังรีเซ็ตฐานข้อมูล...', async () => {
+        const res = await postAction('resetDemoData', {});
+        if (res) {
+          hasInitialBaseline = false;
+          closeSettingsModal();
+          showToast('♻️ รีเซ็ตข้อมูลเดโม่เรียบร้อย พร้อมพรีเซนต์!');
+        }
+      });
+    }
+
+    // ==================== MULTI-STYLE AUDIO ALERT ENGINE (5 STYLES + RUSH) ====================
+    function playNotificationSound(styleName = settings.soundStyle, variant = 'normal', forcePlay = false) {
+      if (!forcePlay && !settings.orderSound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+
+        const playNote = (freq, startOffset, dur, type = 'sine', vol = 0.14) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + startOffset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.02);
+        };
+
+        if (variant === 'rush') {
+          const wave = styleName === 'urgent' ? 'sawtooth' : 'triangle';
+          playNote(880, 0.00, 0.14, wave, 0.16);
+          playNote(1174, 0.16, 0.14, wave, 0.16);
+          playNote(880, 0.34, 0.14, wave, 0.16);
+          playNote(1318, 0.50, 0.28, wave, 0.18);
+          setTimeout(() => ctx.close(), 1100);
+          return;
+        }
+
+        if (styleName === 'chime') {
+          playNote(659.25, 0.00, 0.32, 'sine', 0.15);
+          playNote(523.25, 0.22, 0.45, 'sine', 0.15);
+        } else if (styleName === 'bell') {
+          playNote(1046.5, 0.00, 0.55, 'sine', 0.14);
+          playNote(2093.0, 0.00, 0.35, 'triangle', 0.07);
+          playNote(1318.5, 0.18, 0.50, 'sine', 0.12);
+        } else if (styleName === 'radar') {
+          playNote(980, 0.00, 0.11, 'square', 0.08);
+          playNote(980, 0.15, 0.11, 'square', 0.08);
+          playNote(1470, 0.30, 0.20, 'square', 0.09);
+        } else if (styleName === 'arcade') {
+          playNote(523.25, 0.00, 0.12, 'triangle', 0.14);
+          playNote(659.25, 0.11, 0.12, 'triangle', 0.14);
+          playNote(783.99, 0.22, 0.12, 'triangle', 0.14);
+          playNote(1046.5, 0.33, 0.28, 'triangle', 0.16);
+        } else if (styleName === 'urgent') {
+          playNote(740, 0.00, 0.22, 'sawtooth', 0.12);
+          playNote(987, 0.25, 0.30, 'sawtooth', 0.13);
+        }
+        setTimeout(() => ctx.close(), 1100);
+      } catch (_) {}
+    }
+
+    function testSelectedSound(variant) {
+      const style = document.getElementById('set-sound-style').value;
+      playNotificationSound(style, variant, true);
+    }
+
+    function playBeep(ok = true, forcePlay = false) {
+      if (!forcePlay && !settings.scanBeep) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = ok ? 'sine' : 'sawtooth'; osc.frequency.value = ok ? 920 : 280; gain.gain.value = 0.09;
+        osc.connect(gain); gain.connect(ctx.destination); osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, ok ? 110 : 260);
+      } catch (_) {}
+    }
+
+    function detectAndAlertChanges(newData) {
+      const bills = groupOrdersByBill(newData.orders || []);
+      const curBillIds = new Set(bills.map(b => b.bill_id));
+      const curPoNos = new Set((newData.pos || []).map(p => String(p.po_no)));
+      const curReadyBills = new Set(bills.filter(b => b.items.some(i => i.status === 'พร้อมเข้ารับ')).map(b => b.bill_id));
+
+      if (!hasInitialBaseline) {
+        seenBillIds = curBillIds;
+        seenPoNos = curPoNos;
+        seenReadyBillIds = curReadyBills;
+        hasInitialBaseline = true;
+        return;
+      }
+
+      if (!currentUser) return;
+      const role = currentUser.role;
+
+      const addedBills = bills.filter(b => !seenBillIds.has(b.bill_id));
+      if (addedBills.length && (role === 'warehouse' || role === 'purchasing' || role === 'admin')) {
+        const hasRush = addedBills.some(b => String(b.bill_id).startsWith('RUSH-'));
+        playNotificationSound(settings.soundStyle, hasRush ? 'rush' : 'normal');
+        const b = addedBills[addedBills.length - 1];
+        showToast(hasRush
+          ? `🚨 บิลสั่งด่วนใหม่เข้ามา! ${b.bill_id} (${b.branch_name})`
+          : `🔔 มีบิลขอเบิกใหม่เข้ามา! ${b.bill_id} (${b.branch_name})`, hasRush);
+      } else {
+        const addedPOs = (newData.pos || []).filter(p => !seenPoNos.has(String(p.po_no)));
+        if (addedPOs.length && (role === 'warehouse' || role === 'admin')) {
+          playNotificationSound(settings.soundStyle, 'normal');
+          const p = addedPOs[addedPOs.length - 1];
+          const skuName = (newData.master || []).find(m => String(m.sku_id) === String(p.sku_id))?.sku_name || p.sku_id;
+          showToast(`📦 แผนรับของเข้าใหม่: ${p.po_no} (${skuName})`);
+        } else if (role === 'branch') {
+          const myReady = bills.filter(b =>
+            curReadyBills.has(b.bill_id) && !seenReadyBillIds.has(b.bill_id) && currentUser.branches.includes(b.branch_name)
+          );
+          if (myReady.length) {
+            playNotificationSound(settings.soundStyle, 'normal');
+            showToast(`🚚 บิล ${myReady[0].bill_id} (${myReady[0].branch_name}) จัดเตรียมเสร็จพร้อมเข้ารับแล้ว!`);
+          }
+        }
+      }
+
+      seenBillIds = curBillIds;
+      seenPoNos = curPoNos;
+      seenReadyBillIds = curReadyBills;
+    }
 
     // ==================== INTERACTIVE LOADING HELPER ====================
     async function withButtonLoading(btn, loadingText, asyncFn) {
@@ -731,6 +1213,7 @@
 
     function applyLogin(username) {
       currentUser = { username, ...USERS[username] };
+      hasInitialBaseline = false;
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('user-role-badge').textContent = `บทบาท: ${currentUser.label} (@${username})`;
@@ -748,13 +1231,15 @@
       }
 
       switchTab(currentUser.tabs[0]);
-      loadAllData(document.getElementById('refreshBtn'));
+      setupAutoRefresh();
+      loadAllData(document.getElementById('refreshBtn'), false);
     }
 
     function handleLogout() {
       stopTabScanner(); stopModalScanner();
+      if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
       localStorage.removeItem('wms_v4_user');
-      currentUser = null; branchCart = [];
+      currentUser = null; branchCart = []; hasInitialBaseline = false;
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
     }
@@ -769,7 +1254,6 @@
       return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
     }
 
-    // รองรับทั้ง "2A", "2A-03", "1F", "3F", "2F-01", "2F-01-L1"
     function parseLocation(loc) {
       const raw = String(loc || '').trim().toUpperCase();
       if (!raw || raw === '-') return { raw: '-', rack: '', slot: null, level: null, slotKey: '', display: '-' };
@@ -785,9 +1269,7 @@
     function locationSortKey(loc) {
       const p = parseLocation(loc);
       const rIdx = RACK_WALK_ORDER.indexOf(p.rack);
-      const rackScore = rIdx === -1 ? 999 : rIdx;
-      const slotScore = p.slot ? Number(p.slot) : 0;
-      return rackScore * 100 + slotScore;
+      return (rIdx === -1 ? 999 : rIdx) * 100 + (p.slot ? Number(p.slot) : 0);
     }
 
     function locationBadge(loc) {
@@ -808,19 +1290,9 @@
       const today = new Date(); today.setHours(0,0,0,0);
       const target = new Date(val); target.setHours(0,0,0,0);
       const diff = Math.round((target - today) / 86400000);
-      el.innerHTML = diff < 2
-        ? '<span class="text-red-600">(ต่ำกว่า 2 วัน → ติดป้ายสั่งด่วน/แทรกคิว)</span>'
+      el.innerHTML = diff < settings.cutoffDays
+        ? `<span class="text-red-600">(ต่ำกว่า ${settings.cutoffDays} วัน → ติดป้ายสั่งด่วน/แทรกคิว)</span>`
         : '<span class="text-emerald-600">(ตามรอบล่วงหน้าปกติ)</span>';
-    }
-
-    function playBeep(ok = true) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        osc.type = ok ? 'sine' : 'sawtooth'; osc.frequency.value = ok ? 920 : 280; gain.gain.value = 0.08;
-        osc.connect(gain); gain.connect(ctx.destination); osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, ok ? 110 : 260);
-      } catch (_) {}
     }
 
     function showToast(msg, isError = false) {
@@ -828,7 +1300,7 @@
       el.textContent = msg;
       el.className = `fixed bottom-5 right-5 z-50 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm ${isError ? 'bg-red-600' : 'bg-slate-900'}`;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3500);
+      setTimeout(() => el.classList.add('hidden'), 3800);
     }
 
     function switchTab(tabName) {
@@ -840,26 +1312,33 @@
       if (tabName === 'forecast') renderForecast();
     }
 
-    async function loadAllData(btnEl = null) {
+    async function loadAllData(btnEl = null, silent = false) {
       if (!API_URL.startsWith('http')) {
-        showToast('กรุณานำ URL ของ Apps Script มาใส่ในตัวแปร API_URL ก่อนครับ', true);
+        if (!silent) showToast('กรุณานำ URL ของ Apps Script มาใส่ในตัวแปร API_URL ก่อนครับ', true);
         return;
       }
-      await withButtonLoading(btnEl, 'กำลังโหลด...', async () => {
+      const runFetch = async () => {
+        const t0 = performance.now();
         try {
           const res = await fetch(API_URL);
           const json = await res.json();
+          lastApiLatencyMs = Math.round(performance.now() - t0);
+          lastSyncTimeStr = new Date().toLocaleTimeString('th-TH');
           if (json.status === 'ok') {
-            db = { claims: [], ...json.data };
+            const nextDb = { claims: [], ...json.data };
+            detectAndAlertChanges(nextDb);
+            db = nextDb;
             renderAll();
-            showToast('อัปเดตข้อมูลล่าสุดเรียบร้อย');
-          } else {
+            if (!silent) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อย');
+          } else if (!silent) {
             showToast('โหลดข้อมูลไม่สำเร็จ: ' + json.message, true);
           }
         } catch (err) {
-          showToast('เชื่อมต่อ API ไม่ได้ ตรวจสอบ URL หรือสิทธิ์ Anyone', true);
+          if (!silent) showToast('เชื่อมต่อ API ไม่ได้ ตรวจสอบ URL หรือสิทธิ์ Anyone', true);
         }
-      });
+      };
+      if (btnEl) await withButtonLoading(btnEl, 'กำลังโหลด...', runFetch);
+      else await runFetch();
     }
 
     async function postAction(action, data) {
@@ -871,7 +1350,7 @@
         });
         const json = await res.json();
         if (json.status === 'ok') {
-          await loadAllData();
+          await loadAllData(null, true);
           return json;
         } else {
           showToast('ผิดพลาด: ' + json.message, true);
@@ -904,7 +1383,7 @@
         .reduce((s, o) => s + Number(o.req_qty || 0), 0);
       const available = Math.max(0, stock - safety - reserved);
       const ip = stock + onOrder - reserved - waitingPO;
-      const targetStock = safety + 20;
+      const targetStock = safety + Number(settings.poBuffer || 20);
       const suggestedPO = ip < safety ? Math.max(0, targetStock - ip) : 0;
       return { stock, safety, onOrder, reserved, waitingPO, available, ip, targetStock, suggestedPO };
     }
@@ -964,7 +1443,7 @@
     // ==================== EXACT PWC WAREHOUSE B INTERACTIVE SVG MAP ====================
     function buildPwcSvgMap() {
       const upperCols = [
-        { rack: '7A', x: 38,  color: '#5b9bd5', h: 46, slots: 5, labelY: 118, single: true },
+        { rack: '7A', x: 38,  color: '#5b9bd5', h: 46, slots: 5, labelY: 118 },
         { rack: '6B', x: 118, color: '#5b9bd5', h: 46, slots: 5, labelY: 103 },
         { rack: '6A', x: 142, color: '#5b9bd5', h: 46, slots: 5, labelY: 120 },
         { rack: '5B', x: 222, color: '#5b9bd5', h: 46, slots: 5, labelY: 103 },
@@ -980,7 +1459,7 @@
       ];
 
       const lowerCols = [
-        { rack: '12A', x: 38,  color: '#eb9216', h: 56, slots: 3, labelY: 410, single: true },
+        { rack: '12A', x: 38,  color: '#eb9216', h: 56, slots: 3, labelY: 410 },
         { rack: '11B', x: 118, color: '#eb9216', h: 56, slots: 3, labelY: 393 },
         { rack: '11A', x: 142, color: '#eb9216', h: 56, slots: 3, labelY: 410 },
         { rack: '10B', x: 222, color: '#eb9216', h: 56, slots: 3, labelY: 393 },
@@ -998,24 +1477,17 @@
             <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2" />
           </pattern>
         </defs>
-
-        <!-- Building Outer Shell (Exact Geometry of Warehouse B - PWC) -->
         <polygon points="36,36 932,36 932,422 720,422 720,498 612,538 242,645 36,610" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
-        <!-- Horizontal Divider Line between Zone R & Zone M -->
         <line x1="36" y1="422" x2="720" y2="422" stroke="#1e293b" stroke-width="1.6" />
-
-        <!-- Top Gates / Pillars (Hatched) -->
         <rect x="36" y="21" width="112" height="15" fill="url(#hatchPattern)" stroke="#475569" stroke-width="1.2" />
         <rect x="720" y="21" width="98" height="15" fill="url(#hatchPattern)" stroke="#475569" stroke-width="1.2" />
 
-        <!-- LIVE ZONE 1: Fast-Move Zone (Top Staging Aisle) -->
         <g onclick="inspectLiveZone('FASTMOVE')" style="cursor:pointer;">
           <rect id="svg-fm-rect" x="158" y="42" width="552" height="40" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" />
           <text id="svg-fm-title" x="434" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Fast-Move Zone (พื้นที่พักของหมุนเร็ว)</text>
           <text id="svg-fm-sub" x="434" y="75" text-anchor="middle" font-size="10.5" fill="#475569">สถานะปกติ • คลิกเพื่อดูรายการ</text>
         </g>
 
-        <!-- LIVE ZONE 2: L-Shaped Shipping Area (Top Right) -->
         <g onclick="inspectLiveZone('SHIPPING')" style="cursor:pointer;">
           <polygon id="svg-ship-poly" points="826,36 932,36 932,226 732,226 732,162 826,162" fill="#e6e6fa" stroke="#334155" stroke-width="1.5" />
           <text x="832" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">พื้นที่เตรียมจัดส่ง</text>
@@ -1024,7 +1496,6 @@
           <text id="svg-ship-badge-txt" x="832" y="218" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">0 บิลพร้อมรับ</text>
         </g>
 
-        <!-- Floor Stack Location 1F (Yellow Box) -->
         <g onclick="inspectSlot('1F')" style="cursor:pointer;">
           <rect data-rack="1F" data-slot="1F" x="732" y="226" width="200" height="126" fill="#f7eb8b" stroke="#1e293b" stroke-width="1.5" class="svg-slot" />
           <text x="832" y="278" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" pointer-events="none">Floor Stack</text>
@@ -1033,77 +1504,51 @@
           <circle data-dot="1F" cx="918" cy="240" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2" class="hidden" pointer-events="none" />
         </g>
 
-        <!-- Location 2F (4 Horizontal Green Bays at Bottom Right of Upper Zone: 2F-04 to 2F-01) -->
         <text onclick="inspectRack('2F')" x="708" y="408" text-anchor="end" font-size="13" class="svg-label-btn">2F</text>
         <line x1="712" y1="404" x2="740" y2="404" stroke="#0f172a" stroke-width="1.3" />
       `;
 
-      // Draw 2F-04 down to 2F-01 (left to right matching the real diagram)
-      const f2Cols = ['2F-04','2F-03','2F-02','2F-01'];
-      f2Cols.forEach((sid, i) => {
+      ['2F-04','2F-03','2F-02','2F-01'].forEach((sid, i) => {
         const bx = 744 + i * 47;
         svg += `
-          <rect data-rack="2F" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${bx}" y="388" width="47" height="34" fill="#15803d" stroke="#0f172a" stroke-width="1.2" class="svg-slot">
-            <title>${sid} (Location 2F — แสลน/ตาข่าย)</title>
-          </rect>
+          <rect data-rack="2F" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${bx}" y="388" width="47" height="34" fill="#15803d" stroke="#0f172a" stroke-width="1.2" class="svg-slot"><title>${sid}</title></rect>
           <text x="${bx + 23.5}" y="409" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" pointer-events="none">${sid.slice(3)}</text>
           <circle data-dot="${sid}" cx="${bx + 39}" cy="396" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" class="hidden" pointer-events="none" />
         `;
       });
 
-      // Draw Upper Racks (Zone R: 7A -> 1A, 5 slots each)
       upperCols.forEach(c => {
         const cx = c.x + 12;
-        const startY = 132;
-        // Label + pointer line
         svg += `<text onclick="inspectRack('${c.rack}')" x="${cx}" y="${c.labelY}" text-anchor="middle" font-size="12" class="svg-label-btn">${c.rack}</text>`;
-        svg += `<line x1="${cx}" y1="${c.labelY + 3}" x2="${cx}" y2="${startY}" stroke="#475569" stroke-width="1" />`;
-
+        svg += `<line x1="${cx}" y1="${c.labelY + 3}" x2="${cx}" y2="132" stroke="#475569" stroke-width="1" />`;
         for (let s = 1; s <= c.slots; s++) {
           const sid = `${c.rack}-${String(s).padStart(2, '0')}`;
-          const sy = startY + (s - 1) * c.h;
-          svg += `
-            <rect data-rack="${c.rack}" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${c.x}" y="${sy}" width="24" height="${c.h}" fill="${c.color}" stroke="#0f172a" stroke-width="1.1" class="svg-slot">
-              <title>${sid} • ${ZONE_DESC[c.rack] || ''}</title>
-            </rect>
-            <circle data-dot="${sid}" cx="${cx}" cy="${sy + c.h / 2}" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" class="hidden" pointer-events="none" />
-          `;
+          const sy = 132 + (s - 1) * c.h;
+          svg += `<rect data-rack="${c.rack}" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${c.x}" y="${sy}" width="24" height="${c.h}" fill="${c.color}" stroke="#0f172a" stroke-width="1.1" class="svg-slot"><title>${sid} • ${ZONE_DESC[c.rack] || ''}</title></rect>`;
+          svg += `<circle data-dot="${sid}" cx="${cx}" cy="${sy + c.h / 2}" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" class="hidden" pointer-events="none" />`;
         }
       });
 
-      // Draw Lower Racks (Zone M: 12A -> 8A, 3 slots / 2 slots)
       lowerCols.forEach(c => {
         const cx = c.x + 12;
-        const startY = 422;
         svg += `<text onclick="inspectRack('${c.rack}')" x="${cx}" y="${c.labelY}" text-anchor="middle" font-size="11.5" class="svg-label-btn">${c.rack}</text>`;
-        svg += `<line x1="${cx}" y1="${c.labelY + 2}" x2="${cx}" y2="${startY}" stroke="#475569" stroke-width="1" />`;
-
+        svg += `<line x1="${cx}" y1="${c.labelY + 2}" x2="${cx}" y2="422" stroke="#475569" stroke-width="1" />`;
         for (let s = 1; s <= c.slots; s++) {
           const sid = `${c.rack}-${String(s).padStart(2, '0')}`;
-          const sy = startY + (s - 1) * c.h;
-          svg += `
-            <rect data-rack="${c.rack}" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${c.x}" y="${sy}" width="24" height="${c.h}" fill="${c.color}" stroke="#0f172a" stroke-width="1.1" class="svg-slot">
-              <title>${sid} • ${ZONE_DESC[c.rack] || ''}</title>
-            </rect>
-            <circle data-dot="${sid}" cx="${cx}" cy="${sy + c.h / 2}" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" class="hidden" pointer-events="none" />
-          `;
+          const sy = 422 + (s - 1) * c.h;
+          svg += `<rect data-rack="${c.rack}" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${c.x}" y="${sy}" width="24" height="${c.h}" fill="${c.color}" stroke="#0f172a" stroke-width="1.1" class="svg-slot"><title>${sid} • ${ZONE_DESC[c.rack] || ''}</title></rect>`;
+          svg += `<circle data-dot="${sid}" cx="${cx}" cy="${sy + c.h / 2}" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" class="hidden" pointer-events="none" />`;
         }
       });
 
-      // Processing Room (ห้องแปรรูปสินค้า)
       svg += `
         <polygon points="612,422 720,422 720,498 612,538" fill="url(#hatchPattern)" stroke="#1e293b" stroke-width="1.4" />
         <rect x="626" y="454" width="80" height="36" rx="4" fill="#ffffff" fill-opacity="0.88" />
         <text x="666" y="470" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">ห้องแปรรูป</text>
         <text x="666" y="484" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">สินค้า</text>
-      `;
 
-      // Slanted Floor Stack Location 3F (ประเภทกระเช้า)
-      svg += `
         <g onclick="inspectSlot('3F')" style="cursor:pointer;">
-          <polygon data-rack="3F" data-slot="3F" points="242,621 478,558 612,512 612,538 478,582 242,645" fill="#f7eb8b" stroke="#1e293b" stroke-width="1.4" class="svg-slot">
-            <title>Location 3F — Floor Stack ประเภทกระเช้า (เปล / ผ้าฟาง / พลาสติกคลุมดิน / ตาข่ายถัก)</title>
-          </polygon>
+          <polygon data-rack="3F" data-slot="3F" points="242,621 478,558 612,512 612,538 478,582 242,645" fill="#f7eb8b" stroke="#1e293b" stroke-width="1.4" class="svg-slot"><title>Location 3F</title></polygon>
           <circle data-dot="3F" cx="445" cy="579" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2" class="hidden" pointer-events="none" />
           <line x1="470" y1="585" x2="515" y2="624" stroke="#0f172a" stroke-width="1.2" />
           <line x1="515" y1="624" x2="545" y2="624" stroke="#0f172a" stroke-width="1.2" />
@@ -1118,15 +1563,14 @@
     function refreshMapOccupancyDots() {
       const occupied = new Set(db.master.map(m => parseLocation(m.location_code).slotKey).filter(Boolean));
       document.querySelectorAll('[data-dot]').forEach(dot => {
-        const key = dot.getAttribute('data-dot');
-        dot.classList.toggle('hidden', !occupied.has(key));
+        dot.classList.toggle('hidden', !occupied.has(dot.getAttribute('data-dot')));
       });
     }
 
     function setMapMode(mode) {
       mapMode = mode;
-      document.getElementById('map-mode-overview').className = mode === 'overview' ? 'px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
-      document.getElementById('map-mode-focus').className = mode === 'focus' ? 'px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
+      document.getElementById('map-mode-overview').className = mode === 'overview' ? 'px-2.5 py-1 rounded-md font-medium theme-header text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
+      document.getElementById('map-mode-focus').className = mode === 'focus' ? 'px-2.5 py-1 rounded-md font-medium theme-header text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
       document.getElementById('map-overview-wrap').classList.toggle('hidden', mode !== 'overview');
       document.getElementById('map-focus-wrap').classList.toggle('hidden', mode !== 'focus');
       if (mode === 'focus') renderFocusModeView();
@@ -1156,7 +1600,7 @@
 
       const sortedLocs = [...new Set(activeHighlightLocs)].sort((a, b) => locationSortKey(a) - locationSortKey(b));
       el.innerHTML = `
-        <div class="font-bold text-orange-900 mb-2">${activeHighlightTitle || 'จุดพิกัดที่เลือกอยู่'} (${sortedLocs.length} จุด)</div>
+        <div class="font-bold text-orange-700 mb-2">${activeHighlightTitle || 'จุดพิกัดที่เลือกอยู่'} (${sortedLocs.length} จุด)</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           ${sortedLocs.map((loc, idx) => {
             const p = parseLocation(loc);
@@ -1179,8 +1623,7 @@
     }
 
     function clearMapHighlight() {
-      activeHighlightLocs = [];
-      activeHighlightTitle = '';
+      activeHighlightLocs = []; activeHighlightTitle = '';
       document.querySelectorAll('.svg-slot').forEach(el => el.classList.remove('highlighted'));
       document.getElementById('map-info-panel').innerHTML = 'คลิกที่โซน/ช่องย่อยบนผัง หรือกดปุ่ม <b>"📍 ดูพิกัดบนผัง"</b> ที่รายการด้านล่าง เพื่อดูรายละเอียดสินค้าและเส้นทางเดินหยิบ';
       if (mapMode === 'focus') renderFocusModeView();
@@ -1190,8 +1633,7 @@
       document.querySelectorAll('.svg-slot').forEach(el => el.classList.remove('highlighted'));
       const parsedList = locs.map(parseLocation).filter(p => p.rack);
       const uniqueDisplays = [...new Set(parsedList.map(p => p.display))].sort((a, b) => locationSortKey(a) - locationSortKey(b));
-      activeHighlightLocs = uniqueDisplays;
-      activeHighlightTitle = titleText;
+      activeHighlightLocs = uniqueDisplays; activeHighlightTitle = titleText;
 
       parsedList.forEach(p => {
         if (p.rack === '1F' || p.rack === '3F') {
@@ -1211,7 +1653,7 @@
 
       document.getElementById('map-info-panel').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-          <div class="font-bold text-orange-900">${titleText}</div>
+          <div class="font-bold text-orange-700">${titleText}</div>
           <button type="button" onclick="setMapMode(mapMode === 'overview' ? 'focus' : 'overview')" class="text-[11px] bg-orange-100 text-orange-900 px-2.5 py-1 rounded-lg font-semibold hover:bg-orange-200">
             ${mapMode === 'overview' ? '🔍 สลับเป็นโหมดซูม (มือถือ)' : '🗺 กลับไปดูผังจริง PWC'}
           </button>
@@ -1234,7 +1676,7 @@
       document.getElementById('map-info-panel').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
-            <div class="font-bold text-orange-900">📍 พิกัด ${p.slotKey} — พบสินค้า ${items.length} รายการ</div>
+            <div class="font-bold text-orange-700">📍 พิกัด ${p.slotKey} — พบสินค้า ${items.length} รายการ</div>
             ${desc ? `<div class="text-[11px] text-slate-500">หมวดประจำโซน: ${desc}</div>` : ''}
           </div>
           ${p.rack !== '1F' && p.rack !== '3F' ? `<button type="button" onclick="inspectRack('${p.rack}')" class="text-[11px] bg-slate-800 text-white px-2.5 py-1 rounded-lg hover:bg-slate-700">ดูครบทั้งแถว ${p.rack}</button>` : ''}
@@ -1278,16 +1720,16 @@
         }).sort((a, b) => b._days - a._days);
 
         panel.innerHTML = fmLots.length
-          ? `<div class="font-bold text-red-800 mb-2">📥 รายการที่วางพักอยู่ใน Fast-Move Zone (${fmLots.length} ลอต):</div>` +
+          ? `<div class="font-bold text-red-700 mb-2">📥 รายการที่วางพักอยู่ใน Fast-Move Zone (${fmLots.length} ลอต):</div>` +
             `<div class="space-y-1.5">${fmLots.map(l => {
               const sku = getSkuInfo(l.sku_id);
               return `<div class="bg-white p-2 rounded-lg border border-slate-200 flex flex-wrap justify-between gap-2"><span><b>${sku.sku_name}</b> (${l.lot_id} • ${l.qty} หน่วย) • ค้าง <b>${l._days} วัน</b></span><span>ควรย้ายเก็บไปที่ ${locationBadge(sku.location_code)}</span></div>`;
             }).join('')}</div>`
-          : `<div class="font-semibold text-emerald-800">📥 Fast-Move Zone ว่างเรียบร้อย ไม่มีสินค้าค้างเกินกำหนด</div>`;
+          : `<div class="font-semibold text-emerald-700">📥 Fast-Move Zone ว่างเรียบร้อย ไม่มีสินค้าค้างเกินกำหนด</div>`;
       } else {
         const readyBills = groupOrdersByBill(db.orders.filter(o => o.status === 'พร้อมเข้ารับ'));
         panel.innerHTML = readyBills.length
-          ? `<div class="font-bold text-emerald-900 mb-2">🚚 บิลที่จัดเตรียมเสร็จแล้วใน Shipping Area รอสาขารับ (${readyBills.length} บิล):</div>` +
+          ? `<div class="font-bold text-emerald-700 mb-2">🚚 บิลที่จัดเตรียมเสร็จแล้วใน Shipping Area รอสาขารับ (${readyBills.length} บิล):</div>` +
             `<div class="space-y-1.5">${readyBills.map(b => `<div class="bg-white p-2 rounded-lg border border-emerald-200 flex flex-wrap justify-between gap-2"><span><b class="font-mono">${b.bill_id}</b> • ${b.branch_name} (${b.items.length} รายการ)</span><span class="text-emerald-700 font-semibold">นัดรับ ${b.pickup_date}</span></div>`).join('')}</div>`
           : `<div class="text-slate-600">🚚 Shipping Area ยังไม่มีบิลที่รอสาขาเข้ามารับของในขณะนี้</div>`;
       }
@@ -1300,21 +1742,21 @@
       const fmSub = document.getElementById('svg-fm-sub');
       if (fmRect) {
         const maxDays = fmLots.length ? Math.max(...fmLots.map(l => l._days)) : 0;
-        if (maxDays > 5) {
+        if (maxDays > settings.fmCritDays) {
           fmRect.setAttribute('fill', '#fee2e2'); fmRect.setAttribute('stroke', '#dc2626');
           fmTitle.setAttribute('fill', '#991b1b');
-          fmTitle.textContent = `⚠ Fast-Move Zone — ค้างเกิน 5 วัน! (${fmLots.length} ลอต)`;
+          fmTitle.textContent = `⚠ Fast-Move Zone — ค้างเกิน ${settings.fmCritDays} วัน! (${fmLots.length} ลอต)`;
           fmSub.textContent = `มีของค้างสูงสุด ${maxDays} วัน — คลิกเพื่อดูรายการและย้ายเก็บขึ้นชั้น`;
-        } else if (maxDays >= 2) {
+        } else if (maxDays >= settings.fmWarnDays) {
           fmRect.setAttribute('fill', '#fef3c7'); fmRect.setAttribute('stroke', '#d97706');
           fmTitle.setAttribute('fill', '#92400e');
-          fmTitle.textContent = `Fast-Move Zone — ค้าง 2–5 วัน (${fmLots.length} ลอต)`;
+          fmTitle.textContent = `Fast-Move Zone — ค้าง ${settings.fmWarnDays}–${settings.fmCritDays} วัน (${fmLots.length} ลอต)`;
           fmSub.textContent = `มีของวางพักสูงสุด ${maxDays} วัน — คลิกเพื่อตรวจสอบ`;
         } else if (fmLots.length > 0) {
           fmRect.setAttribute('fill', '#dbeafe'); fmRect.setAttribute('stroke', '#2563eb');
           fmTitle.setAttribute('fill', '#1e40af');
           fmTitle.textContent = `Fast-Move Zone — วางพัก ${fmLots.length} ลอต (ปกติ)`;
-          fmSub.textContent = 'ยังอยู่ในเกณฑ์ปกติ (0–1 วัน) — คลิกดูรายละเอียด';
+          fmSub.textContent = 'ยังอยู่ในเกณฑ์ปกติ — คลิกดูรายละเอียด';
         } else {
           fmRect.setAttribute('fill', '#f0fdf4'); fmRect.setAttribute('stroke', '#16a34a');
           fmTitle.setAttribute('fill', '#166534');
@@ -1415,7 +1857,7 @@
       const pickupVal = document.getElementById('br-date').value;
       const today = new Date(); today.setHours(0,0,0,0);
       const target = new Date(pickupVal); target.setHours(0,0,0,0);
-      const isRush = Math.round((target - today) / 86400000) < 2;
+      const isRush = Math.round((target - today) / 86400000) < settings.cutoffDays;
       await withButtonLoading(btn, 'กำลังส่งบิล...', async () => {
         const res = await postAction('addBillOrders', { branch_name: document.getElementById('br-name').value, pickup_date: pickupVal, is_rush: isRush, items: branchCart });
         if (res) { branchCart = []; renderCart(); showToast(`เปิดบิล ${res.bill_id} เรียบร้อย!`); }
@@ -1596,8 +2038,8 @@
         document.getElementById('aging-alert-list').innerHTML = fmLots.map(l => {
           const sku = getSkuInfo(l.sku_id);
           let style = 'bg-blue-50 border-blue-200', badge = `<span class="font-bold text-blue-700">วางแล้ว ${l._days} วัน</span>`;
-          if (l._days > 5) { style = 'bg-red-50 border-red-300'; badge = `<span class="font-bold text-red-700">⚠ ค้าง ${l._days} วัน (เกิน 5 วัน!)</span>`; }
-          else if (l._days >= 2) { style = 'bg-amber-50 border-amber-300'; badge = `<span class="font-bold text-amber-800">ค้าง ${l._days} วัน (2–5 วัน)</span>`; }
+          if (l._days > settings.fmCritDays) { style = 'bg-red-50 border-red-300'; badge = `<span class="font-bold text-red-700">⚠ ค้าง ${l._days} วัน (เกิน ${settings.fmCritDays} วัน!)</span>`; }
+          else if (l._days >= settings.fmWarnDays) { style = 'bg-amber-50 border-amber-300'; badge = `<span class="font-bold text-amber-800">ค้าง ${l._days} วัน (${settings.fmWarnDays}–${settings.fmCritDays} วัน)</span>`; }
           const leftoverTag = String(l.lot_id).startsWith('LEFT-') ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] mr-1">ตกค้างขึ้นรถไม่หมด</span>` : '';
           return `
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${style}">
@@ -1753,6 +2195,8 @@
       };
       document.getElementById('modal-lot-exp-box').classList.add('hidden');
       document.getElementById('modal-picker-checker').classList.remove('hidden');
+      document.getElementById('modal-picker').value = settings.defaultPicker;
+      document.getElementById('modal-checker').value = settings.defaultChecker;
       document.getElementById('modal-title').textContent = `สแกนเช็คของขาออก & จบงาน — ${billId}`;
       document.getElementById('modal-subtitle').textContent = `${billRows[0].branch_name} • นัดรับ ${formatDate(billRows[0].pickup_date)}`;
       document.getElementById('modal-confirm-btn').textContent = 'ยืนยันเช็คครบ & ตัดสต็อกคลัง (จบงาน)';
@@ -1776,7 +2220,7 @@
       modalQrCode = new Html5Qrcode("modal-reader");
       modalQrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 140 } }, (decodedText) => {
         const now = Date.now();
-        if (now - lastModalScanTime < 1300) return;
+        if (now - lastModalScanTime < Number(settings.scanDelayMs || 1300)) return;
         lastModalScanTime = now;
         document.getElementById('modal-barcode-input').value = decodedText;
         processModalScan();
@@ -2007,8 +2451,8 @@
         const days = c.entry_date ? Math.max(0, Math.floor((today - new Date(dtStr)) / 86400000)) : 0;
         const isClosed = c.status === 'ปิดเคส/ตัดยอดแล้ว';
         const ageBadge = isClosed ? `<span class="text-slate-400">ปิดเคสแล้ว</span>`
-          : (days > 14 ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">ค้าง ${days} วัน!</span>`
-            : (days >= 7 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">ค้าง ${days} วัน</span>`
+          : (days > settings.claimCritDays ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">ค้าง ${days} วัน!</span>`
+            : (days >= settings.claimWarnDays ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">ค้าง ${days} วัน</span>`
               : `<span class="text-slate-500">เข้า ${days} วัน</span>`));
         const hazBadge = c.hazard_tag && c.hazard_tag !== 'ปกติ' ? `<span class="inline-block px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold ml-1">${c.hazard_tag}</span>` : '';
         const photoHtml = c.photo_url && String(c.photo_url).startsWith('http') ? `<a href="${c.photo_url}" target="_blank" class="inline-flex items-center gap-1 text-blue-600 hover:underline font-medium">🖼 เปิดรูป (Drive)</a>` : `<span class="text-slate-400">ไม่มีรูป</span>`;
