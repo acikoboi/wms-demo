@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WMS Coordination Beta v4.1</title>
+  <title>WMS Coordination Beta v4.2</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -14,19 +14,19 @@
     .subtab-btn.active { background-color: #2563eb; color: #ffffff; border-color: #2563eb; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    .slot-cell { transition: all 0.18s ease; cursor: pointer; position: relative; }
-    .slot-cell:hover { filter: brightness(0.92); transform: scale(1.06); z-index: 10; }
-    .slot-cell.highlighted {
-      background-color: #ea580c !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 5px #ea580c;
-      transform: scale(1.14);
-      z-index: 20;
-      animation: pulseGlow 1.3s infinite;
+    .svg-slot { cursor: pointer; transition: filter 0.15s ease, opacity 0.15s ease; }
+    .svg-slot:hover { filter: brightness(1.18); stroke: #0f172a; stroke-width: 1.8px; }
+    .svg-slot.highlighted {
+      fill: #f97316 !important;
+      stroke: #7c2d12 !important;
+      stroke-width: 2.8px !important;
+      animation: svgPulse 1.15s infinite;
     }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px rgba(234, 88, 12, 0.95); }
-      50% { box-shadow: 0 0 0 2px #ffffff, 0 0 0 8px rgba(234, 88, 12, 0.35); }
+    .svg-label-btn { cursor: pointer; font-weight: 700; fill: #0f172a; transition: fill 0.15s ease; }
+    .svg-label-btn:hover { fill: #ea580c; }
+    @keyframes svgPulse {
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.95)); }
+      50% { filter: drop-shadow(0 0 11px rgba(249, 115, 22, 0.4)); }
     }
   </style>
 </head>
@@ -37,8 +37,8 @@
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-900 text-white font-bold text-lg mb-1">WMS</div>
-        <h1 class="text-xl font-bold text-slate-900">WMS Coordination Beta v4.1</h1>
-        <p class="text-xs text-slate-500">ผังคลังใหม่ 48×24 ม. (ระดับช่องย่อย) • ปันส่วนยอด • เคลมพร้อมรูป Drive • ROP</p>
+        <h1 class="text-xl font-bold text-slate-900">WMS Coordination Beta v4.2</h1>
+        <p class="text-xs text-slate-500">ผังจริง Warehouse B - PWC • ปันส่วนยอด • เคลมรูป Drive • Forecast & ROP</p>
       </div>
 
       <form onsubmit="handleLogin(event)" class="space-y-3.5">
@@ -67,7 +67,7 @@
             <span><b>ฝ่ายจัดซื้อ</b> (PO, ปันส่วน, Forecast)</span><span class="font-mono text-slate-500">purchasing / 1234</span>
           </button>
           <button type="button" onclick="quickFill('warehouse','1234')" class="flex justify-between items-center px-2.5 py-1.5 bg-white hover:bg-emerald-50 border border-slate-200 rounded-lg text-left">
-            <span><b>ฝ่ายคลังสินค้า</b> (ผังใหม่, สแกน, เคลม)</span><span class="font-mono text-slate-500">warehouse / 1234</span>
+            <span><b>ฝ่ายคลังสินค้า</b> (ผัง PWC, สแกน, เคลม)</span><span class="font-mono text-slate-500">warehouse / 1234</span>
           </button>
           <button type="button" onclick="quickFill('admin','9999')" class="flex justify-between items-center px-2.5 py-1.5 bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-left">
             <span><b>Dev / Admin</b> (เห็นครบทุกฝ่าย)</span><span class="font-mono text-slate-300">admin / 9999</span>
@@ -82,7 +82,7 @@
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-base md:text-lg font-semibold tracking-tight">WMS Coordination Beta v4.1</h1>
+          <h1 class="text-base md:text-lg font-semibold tracking-tight">WMS Coordination Beta v4.2</h1>
           <p id="user-role-badge" class="text-xs text-emerald-300 font-medium"></p>
         </div>
         <div class="flex items-center gap-2">
@@ -95,7 +95,7 @@
         <div class="max-w-6xl mx-auto px-2 py-2 flex gap-1.5 min-w-max">
           <button onclick="switchTab('branch')" id="btn-branch" class="tab-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">1. สาขาย่อย (สร้างบิล)</button>
           <button onclick="switchTab('purchasing')" id="btn-purchasing" class="tab-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">2. ฝ่ายจัดซื้อ & ปันส่วน</button>
-          <button onclick="switchTab('warehouse')" id="btn-warehouse" class="tab-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">3. ฝ่ายคลัง & ผังโซน</button>
+          <button onclick="switchTab('warehouse')" id="btn-warehouse" class="tab-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">3. ฝ่ายคลัง & ผัง PWC</button>
           <button onclick="switchTab('scan')" id="btn-scan" class="tab-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">4. สแกน & จัดการเคลม</button>
           <button onclick="switchTab('forecast')" id="btn-forecast" class="tab-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">5. Forecast & ROP</button>
         </div>
@@ -125,7 +125,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div class="md:col-span-7 relative">
-              <label class="block text-xs font-medium text-slate-600 mb-1">ค้นหาสินค้า (พิมพ์รหัส ชื่อสินค้า หรือพิกัด เช่น 1A-02, FS, Honda)</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">ค้นหาสินค้า (พิมพ์รหัส ชื่อสินค้า หรือพิกัด เช่น 2A, 8A, 1F, 3F)</label>
               <input type="text" id="br-sku-search" autocomplete="off" placeholder="พิมพ์ค้นหาสินค้า..." onfocus="openSkuSearchList()" oninput="filterSkuSearchList()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
               <input type="hidden" id="br-sku-selected" />
               <div id="br-sku-dropdown" class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-slate-300 rounded-xl shadow-lg z-20 divide-y divide-slate-100"></div>
@@ -251,103 +251,53 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: WAREHOUSE & NEW 48x24m INTERACTIVE MAP ==================== -->
+      <!-- ==================== TAB 3: WAREHOUSE & REAL PWC INTERACTIVE SVG MAP ==================== -->
       <section id="tab-warehouse" class="tab-content space-y-5">
         <div class="flex flex-wrap gap-2">
-          <button onclick="setWhSubtab('active')" id="wh-sub-active" class="subtab-btn active px-4 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white">คิวหน้างานคลัง & แผนผังใหม่ (Active)</button>
+          <button onclick="setWhSubtab('active')" id="wh-sub-active" class="subtab-btn active px-4 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white">คิวหน้างานคลัง & ผังจริง PWC (Active)</button>
           <button onclick="setWhSubtab('history')" id="wh-sub-history" class="subtab-btn px-4 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white text-slate-600">ประวัติรับเข้า-จ่ายออกที่เสร็จแล้ว (History)</button>
         </div>
 
         <div id="wh-view-active" class="space-y-5">
 
-          <!-- NEW INTERACTIVE WAREHOUSE MAP (48.00 m x 24.00 m | Racks H -> 1A | Slots 01-10 | Live Fast-Move & Shipping) -->
+          <!-- INTERACTIVE REAL LAYOUT: Location in Warehouse B - PWC -->
           <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-semibold">แผนผังคลังสินค้าใหม่ 48×24 ม. (ระดับช่องย่อย Bay/Slot)</h2>
-                <p class="text-xs text-slate-500">คลิกที่หัวแถว (เช่น 2B) หรือช่องย่อย (01–10) เพื่อซูมดูสินค้า หรือกดปุ่ม <b>"📍 ดูพิกัดบนผัง"</b> ที่รายการบิล/PO ด้านล่าง</p>
+                <h2 class="text-base font-semibold">Location in Warehouse B - PWC (ผังคลังสินค้าจริง)</h2>
+                <p class="text-xs text-slate-500">คลิกที่ชื่อแถว (`1A`–`12A`), ช่องย่อย, `1F`, `2F`, `3F` หรือโซน `Fast-Move` / `Shipping` เพื่อดูรายละเอียดสินค้าได้ทันที</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs">
-                  <button type="button" onclick="setMapMode('overview')" id="map-mode-overview" class="px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white">ผังรวม 48×24 ม.</button>
+                  <button type="button" onclick="setMapMode('overview')" id="map-mode-overview" class="px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white">ผังจริง PWC</button>
                   <button type="button" onclick="setMapMode('focus')" id="map-mode-focus" class="px-2.5 py-1 rounded-md font-medium text-slate-600">โหมดซูม (มือถือ)</button>
                 </div>
                 <button type="button" onclick="clearMapHighlight()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg">ล้างไฮไลต์</button>
               </div>
             </div>
 
-            <!-- Compact Legend -->
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-              <span class="font-semibold text-slate-700">สีหมวดสินค้า:</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#93c5fd]"></i>E เกษตร</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#86efac]"></i>PL พลาสติก</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#d8b4fe]"></i>J จักรกล</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#e0f2fe] border border-sky-300"></i>H ฮาร์ดแวร์</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#fde047]"></i>S ก่อสร้าง</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#fed7aa]"></i>PVC</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#0f766e]"></i>W ระบบน้ำ</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#fb923c]"></i>A เคมี</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#a3e635]"></i>B เมล็ดพันธุ์</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#bae6fd]"></i>C อาหารสัตว์</span>
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs inline-block bg-[#5b9bd5] border border-slate-700"></i>โซน R (7A–4B: E/W/PVC)</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs inline-block bg-[#15803d] border border-slate-700"></i>โซน R (4A–1A: J/A) & 2F</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs inline-block bg-[#eb9216] border border-slate-700"></i>โซน M (12A–8A: PL/PVC/E/C/B)</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs inline-block bg-[#f7eb8b] border border-slate-700"></i>Floor Stack (1F พาเลท / 3F กระเช้า)</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block bg-white border-2 border-slate-900"></i>จุดขาว = ช่องที่มีสินค้าในระบบ</span>
             </div>
 
-            <!-- OVERVIEW MODE: Full 48x24m Layout -->
-            <div id="map-overview-wrap" class="border-2 border-slate-700 rounded-xl p-3 bg-slate-100/70 overflow-x-auto">
-              <div class="min-w-[740px] space-y-2.5">
-                <!-- Truck Dock Header -->
-                <div class="flex items-center justify-between text-[10px] font-semibold text-slate-500 bg-slate-200/80 px-3 py-1 rounded-lg border border-dashed border-slate-400">
-                  <span>🚛 ลานจอดรถขนส่ง / โหลดสินค้า (กว้าง 48.00 ม.)</span>
-                  <span>ทางเข้า-ออกรถพ่วง & รถสาขาย่อย (ฝั่งขวา 6.00 ม.)</span>
-                </div>
-
-                <!-- Main Building Grid: Left (Staging + 8 Rack Units) | Right (Floor Stack Zone) -->
-                <div class="flex gap-2.5 items-stretch">
-                  <!-- Left Column (~84%) -->
-                  <div class="flex-1 flex flex-col gap-2.5">
-                    <!-- Upper Live Strip (6.00 m): Receiving/Fast-Move + Dispatch/Shipping -->
-                    <div class="grid grid-cols-2 gap-2">
-                      <button type="button" onclick="inspectLiveZone('FASTMOVE')" id="map-zone-fastmove" class="text-left p-2.5 rounded-xl border-2 border-blue-300 bg-blue-50 hover:opacity-95 transition">
-                        <div class="flex items-center justify-between gap-1">
-                          <span class="text-xs font-bold text-slate-900">📥 Receiving & Fast-Move Zone</span>
-                          <span id="map-fm-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-200 text-blue-900">ปกติ</span>
-                        </div>
-                        <p id="map-fm-sub" class="text-[11px] text-slate-600 mt-0.5">พื้นที่รับเข้า & พักของหมุนเร็ว (คลิกดูรายละเอียด)</p>
-                      </button>
-
-                      <button type="button" onclick="inspectLiveZone('SHIPPING')" id="map-zone-shipping" class="text-left p-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-emerald-50/50 transition">
-                        <div class="flex items-center justify-between gap-1">
-                          <span class="text-xs font-bold text-slate-900">🚚 Dispatch / Shipping Area</span>
-                          <span id="map-ship-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 บิลพร้อมรับ</span>
-                        </div>
-                        <p id="map-ship-sub" class="text-[11px] text-slate-600 mt-0.5">พื้นที่เตรียมขึ้นรถให้สาขา (คลิกดูบิลพร้อมรับ)</p>
-                      </button>
-                    </div>
-
-                    <!-- Racks Grid (14.10 m): H, 2G|1G, 2F|1F, 2E|1E, 2D|1D, 2C|1C, 2B|1B, 2A|1A (Rendered by JS) -->
-                    <div id="map-racks-grid" class="bg-white p-2.5 rounded-xl border border-slate-300"></div>
-                  </div>
-
-                  <!-- Right Column (6.00 m): Floor Stack Zone (FS-01 to FS-06) -->
-                  <div class="w-32 flex flex-col bg-amber-50 border-2 border-amber-400 rounded-xl p-2 justify-between">
-                    <div class="text-center pb-1.5 border-b border-amber-300">
-                      <button type="button" onclick="inspectRack('FS')" class="text-xs font-bold text-amber-950 hover:underline">Floor Stack</button>
-                      <div class="text-[10px] text-amber-800">กว้าง 6.00 ม. (FS)</div>
-                    </div>
-                    <div id="map-fs-grid" class="flex-1 grid grid-cols-1 gap-1.5 py-2"></div>
-                    <div class="text-[10px] text-center text-amber-800 pt-1 border-t border-amber-300 font-medium">พาเลทเหล็ก / กระเช้า / วางพื้น</div>
-                  </div>
-                </div>
-              </div>
+            <!-- OVERVIEW MODE: Exact SVG Blueprint matching Warehouse B - PWC -->
+            <div id="map-overview-wrap" class="border border-slate-200 rounded-xl p-2 md:p-3 bg-white overflow-x-auto">
+              <div id="pwc-svg-container" class="min-w-[700px] max-w-[960px] mx-auto"></div>
             </div>
 
-            <!-- FOCUS / MOBILE ZOOM MODE (Uncluttered Card View) -->
+            <!-- FOCUS / MOBILE ZOOM MODE -->
             <div id="map-focus-wrap" class="hidden space-y-3">
               <div id="map-focus-content" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600"></div>
             </div>
 
-            <!-- Interactive Detail Inspector Panel (Shows exact slot zoom & SKUs without cluttering main map) -->
+            <!-- Detail Inspector Panel -->
             <div id="map-info-panel" class="bg-slate-100 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700">
-              คลิกที่โซน/ช่องย่อยบนผัง หรือกดปุ่ม <b>"📍 ดูพิกัดบนผัง"</b> ที่รายการด้านล่าง เพื่อซูมดูพิกัดช่องย่อยและสินค้าในช่องนั้น
+              คลิกที่โซน/ช่องย่อยบนผัง หรือกดปุ่ม <b>"📍 ดูพิกัดบนผัง"</b> ที่รายการด้านล่าง เพื่อดูรายละเอียดสินค้าและเส้นทางเดินหยิบ
             </div>
           </div>
 
@@ -384,8 +334,8 @@
 
           <!-- Active Outbound Bills -->
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-semibold mb-1">2. คิวจัดเตรียมของให้สาขาตามบิล (เรียงเส้นทางเดินหยิบตามผังใหม่)</h2>
-            <p class="text-xs text-slate-500 mb-3">เรียงรายการจากฝั่งขวาไปซ้าย (FS → 1A → 2A → ... → H และเรียงช่อง 01→10) เพื่อลดการเดินย้อน</p>
+            <h2 class="text-base font-semibold mb-1">2. คิวจัดเตรียมของให้สาขาตามบิล (เรียงเส้นทางเดินหยิบตามผังจริง PWC)</h2>
+            <p class="text-xs text-slate-500 mb-3">เรียงรายการหยิบจากโซนใกล้พื้นที่จัดส่ง (1F → 2F → 1A→7A → 8A→12A → 3F) เพื่อลดการเดินย้อน</p>
             <div id="wh-bills-active-container" class="space-y-4"></div>
           </div>
         </div>
@@ -662,49 +612,41 @@
 
     const ALL_BRANCHES = ['สาขา A (ขอนแก่นในเมือง)', 'สาขา B (บ้านไผ่)', 'สาขา C (ชุมแพ)', 'สาขา D (น้ำพอง)'];
 
-    // ลำดับการเดินหยิบตามผังใหม่ (เริ่มจากฝั่งขวาใกล้ Dispatch/Floor Stack ไล่ไปทางซ้ายจนถึง H)
-    const RACK_WALK_ORDER = ['FS','1A','2A','1B','2B','1C','2C','1D','2D','1E','2E','1F','2F','1G','2G','H'];
+    // ลำดับเส้นทางเดินหยิบจริงของ Warehouse B - PWC (เริ่มใกล้ Shipping/1F -> โซน R -> โซน M -> 3F)
+    const RACK_WALK_ORDER = ['1F','2F','1A','1B','2A','2B','3A','3B','4A','4B','5A','5B','6A','6B','7A','8A','8B','9A','9B','10A','10B','11A','11B','12A','3F'];
 
-    // โครงสร้างผังใหม่ 48x24 ม. (เรียงซ้ายไปขวาเหมือนในแบบ CAD และ Excel เป๊ะๆ)
-    const RACK_UNITS = [
-      { cols: ['H'] },
-      { cols: ['2G', '1G'] },
-      { cols: ['2F', '1F'] },
-      { cols: ['2E', '1E'] },
-      { cols: ['2D', '1D'] },
-      { cols: ['2C', '1C'] },
-      { cols: ['2B', '1B'] },
-      { cols: ['2A', '1A'] }
-    ];
-
-    const CAT_COLORS = {
-      E:   { bg: '#93c5fd', text: '#1e3a8a', name: 'อุปกรณ์เกษตร' },
-      PL:  { bg: '#86efac', text: '#14532d', name: 'พลาสติก' },
-      J:   { bg: '#d8b4fe', text: '#4c1d95', name: 'จักรกลเกษตร' },
-      H:   { bg: '#e0f2fe', text: '#075985', name: 'ฮาร์ดแวร์' },
-      S:   { bg: '#fde047', text: '#713f12', name: 'วัสดุก่อสร้าง' },
-      PVC: { bg: '#fed7aa', text: '#7c2d12', name: 'PVC/ประปา' },
-      W:   { bg: '#0f766e', text: '#ffffff', name: 'ระบบน้ำ' },
-      A:   { bg: '#fb923c', text: '#431407', name: 'เคมีเกษตร' },
-      B:   { bg: '#a3e635', text: '#1a2e05', name: 'เมล็ดพันธุ์' },
-      C:   { bg: '#bae6fd', text: '#0c4a6e', name: 'อาหารสัตว์' }
+    // คำอธิบายหมวดสินค้าประจำแต่ละโซนตามตารางจริง Warehouse B - PWC
+    const ZONE_DESC = {
+      '1A': 'A เคมีเกษตร (ทวีทอง / ซิดนีย์ / โซตัส / โอไมก้า)',
+      '1B': 'A เคมีเกษตร (เอสทีม)',
+      '2A': 'A เคมีเกษตร (แอ็กโกร / ป.เคมีเทค หมาแดง / เพ็นต้าเคมี)',
+      '2B': 'A เคมีเกษตร (ไบเออร์ไทย / สหายเกษตร / เจียไต๋ / ซินเจนทรา)',
+      '3A': 'J จักรกลเกษตร (เครื่องจักร / ปั๊ม / H1-H5 ลวดเชื่อม)',
+      '3B': 'J จักรกลเกษตร (เครื่องจักร / ปั๊มน้ำ / น้ำมัน / สายพาน)',
+      '4A': 'J จักรกลเกษตร (เครื่องจักร / ปั๊ม / เครื่องตัดหญ้า)',
+      '4B': 'PVC ข้อต่อพีวีซี (SCG)',
+      '5A': 'PVC อุปกรณ์ประปา (PVC3)',
+      '5B': 'W อุปกรณ์ระบบน้ำ (ท่อพีอี / สปริงเกอร์ / ตะปู / น้ำกรด)',
+      '6A': 'E อุปกรณ์การเกษตร (จอบ/เสียม/คราด / ถ้วยยาง / เชือกฟาง)',
+      '6B': 'E เครื่องแต่งกาย / กระติกน้ำ / ตาชั่ง',
+      '7A': 'E ครัวเรือน / PL2 ผ้าพลาสติก / ถุงเพาะชำ / ถุงดิน',
+      '8A': 'B1 เมล็ดพันธุ์ / C1 อาหารสัตว์',
+      '8B': 'B1 เมล็ดพันธุ์',
+      '9A': 'E1 บัวสังกะสี / PL4 บัวพลาสติก',
+      '9B': 'C2 อุปกรณ์เลี้ยงสัตว์ (ถังอาหารไก่ / กระปุกน้ำไก่)',
+      '10A': 'PVC2 ข้อต่อ PVC (TS)', '10B': 'PVC2 ข้อต่อ PVC (TS)',
+      '11A': 'PVC2 ข้อต่อ PVC (TS)', '11B': 'PVC2 ข้อต่อ PVC (TS)',
+      '12A': 'PL1 กระถาง/ถาดเพาะ / PL5 เชือกใยยักษ์/เชือกดาวเทียม',
+      '1F': 'Floor Stack พาเลท (เคมีลอตใหญ่ / ก้อนแร่ / ลวดหนาม / เทปน้ำหยด)',
+      '2F': 'Rack Location 2F (แสลน / ตาข่ายพลาสติก / ตาข่ายกรงไก่)',
+      '3F': 'Floor Stack กระเช้า (เปล / พลาสติกคลุมดิน / ผ้าฟาง / ตาข่ายถัก)'
     };
 
-    // คืนหมวดสินค้าของแต่ละช่องย่อย (1-10) ตามผัง Excel ใหม่เป๊ะๆ
-    function getSlotCategory(rack, slotNum) {
-      if (rack === 'H') return 'E';
-      if (rack === '2G') return slotNum <= 4 ? 'E' : 'PL';
-      if (rack === '1G') return 'PL';
-      if (rack === '2F' || rack === '1F') return 'J';
-      if (rack === '2E') return slotNum <= 8 ? 'J' : 'H';
-      if (rack === '1E') return slotNum <= 8 ? 'PVC' : 'S';
-      if (rack === '2D' || rack === '1D') return 'PVC';
-      if (rack === '2C') return 'W';
-      if (rack === '1C' || rack === '2B' || rack === '1B') return 'A';
-      if (rack === '2A') return slotNum <= 6 ? 'B' : 'C';
-      if (rack === '1A') return 'B';
-      return 'A';
-    }
+    const RACK_SLOT_COUNTS = {
+      '7A':5,'6B':5,'6A':5,'5B':5,'5A':5,'4B':5,'4A':5,'3B':5,'3A':5,'2B':5,'2A':5,'1B':5,'1A':5,
+      '12A':3,'11B':3,'11A':3,'10B':3,'10A':3,'9B':2,'9A':2,'8B':2,'8A':2,
+      '2F':4,'1F':1,'3F':1
+    };
 
     const USERS = {
       branch1:    { pass: '1234', role: 'branch',     label: 'ผู้ดูแลสาขา กลุ่ม 1 (สาขา A, B)', branches: ALL_BRANCHES.slice(0, 2), tabs: ['branch'] },
@@ -734,7 +676,7 @@
       document.getElementById('br-date').value = plus2Days;
       document.getElementById('po-eta').value = plus2Days;
       checkRushDate();
-      buildWarehouseMapGrid();
+      buildPwcSvgMap();
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#br-sku-search') && !e.target.closest('#br-sku-dropdown')) {
@@ -827,13 +769,17 @@
       return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
     }
 
+    // รองรับทั้ง "2A", "2A-03", "1F", "3F", "2F-01", "2F-01-L1"
     function parseLocation(loc) {
       const raw = String(loc || '').trim().toUpperCase();
-      if (!raw || raw === '-') return { raw: '-', rack: '', slot: null, norm: '' };
+      if (!raw || raw === '-') return { raw: '-', rack: '', slot: null, level: null, slotKey: '', display: '-' };
       const parts = raw.split('-');
       const rack = parts[0];
       const slot = parts[1] ? String(Number(parts[1])).padStart(2, '0') : null;
-      return { raw, rack, slot, norm: slot ? `${rack}-${slot}` : rack };
+      const level = parts[2] || null;
+      const slotKey = (rack === '1F' || rack === '3F') ? rack : (slot ? `${rack}-${slot}` : rack);
+      const display = level ? `${rack}-${slot}-${level}` : slotKey;
+      return { raw, rack, slot, level, slotKey, display };
     }
 
     function locationSortKey(loc) {
@@ -847,8 +793,12 @@
     function locationBadge(loc) {
       const p = parseLocation(loc);
       if (!p.rack) return `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[11px]">ไม่ระบุพิกัด</span>`;
-      const cls = p.rack === 'FS' ? 'bg-amber-200 text-amber-950 border-amber-400' : 'bg-slate-800 text-white border-slate-900';
-      return `<button type="button" onclick="highlightLocations(['${p.norm}'], 'กำลังแสดงพิกัด ${p.norm}')" class="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded border text-[11px] font-bold hover:opacity-85 ${cls}">📍 ${p.norm}</button>`;
+      let cls = 'bg-slate-800 text-white border-slate-900';
+      if (p.rack === '1F' || p.rack === '3F') cls = 'bg-amber-200 text-amber-950 border-amber-400';
+      else if (['8A','8B','9A','9B','10A','10B','11A','11B','12A'].includes(p.rack)) cls = 'bg-orange-500 text-white border-orange-700';
+      else if (['1A','1B','2A','2B','3A','3B','4A','2F'].includes(p.rack)) cls = 'bg-emerald-700 text-white border-emerald-900';
+      else if (['4B','5A','5B','6A','6B','7A'].includes(p.rack)) cls = 'bg-sky-600 text-white border-sky-800';
+      return `<button type="button" onclick="highlightLocations(['${p.display}'], 'กำลังแสดงพิกัด ${p.display}')" class="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded border text-[11px] font-bold hover:opacity-85 ${cls}">📍 ${p.display}</button>`;
     }
 
     function checkRushDate() {
@@ -1011,68 +961,172 @@
       if (prevFc) fcEl.value = prevFc;
     }
 
-    // ==================== NEW 48x24m INTERACTIVE MAP ENGINE ====================
-    function buildWarehouseMapGrid() {
-      const grid = document.getElementById('map-racks-grid');
-      // Row numbers axis (1-10) on the left + 8 rack units with clean aisles in between
-      let html = `<div class="flex items-start gap-2.5">`;
-      html += `<div class="flex flex-col pt-6 gap-0.5 text-[10px] font-mono text-slate-400 select-none">`;
-      for (let r = 1; r <= 10; r++) html += `<div class="h-5 flex items-center justify-end pr-1">${String(r).padStart(2,'0')}</div>`;
-      html += `</div>`;
+    // ==================== EXACT PWC WAREHOUSE B INTERACTIVE SVG MAP ====================
+    function buildPwcSvgMap() {
+      const upperCols = [
+        { rack: '7A', x: 38,  color: '#5b9bd5', h: 46, slots: 5, labelY: 118, single: true },
+        { rack: '6B', x: 118, color: '#5b9bd5', h: 46, slots: 5, labelY: 103 },
+        { rack: '6A', x: 142, color: '#5b9bd5', h: 46, slots: 5, labelY: 120 },
+        { rack: '5B', x: 222, color: '#5b9bd5', h: 46, slots: 5, labelY: 103 },
+        { rack: '5A', x: 246, color: '#5b9bd5', h: 46, slots: 5, labelY: 120 },
+        { rack: '4B', x: 326, color: '#5b9bd5', h: 46, slots: 5, labelY: 103 },
+        { rack: '4A', x: 350, color: '#15803d', h: 43, slots: 5, labelY: 120 },
+        { rack: '3B', x: 430, color: '#15803d', h: 43, slots: 5, labelY: 103 },
+        { rack: '3A', x: 454, color: '#15803d', h: 43, slots: 5, labelY: 120 },
+        { rack: '2B', x: 534, color: '#15803d', h: 43, slots: 5, labelY: 103 },
+        { rack: '2A', x: 558, color: '#15803d', h: 43, slots: 5, labelY: 120 },
+        { rack: '1B', x: 638, color: '#15803d', h: 43, slots: 5, labelY: 103 },
+        { rack: '1A', x: 662, color: '#15803d', h: 43, slots: 5, labelY: 120 }
+      ];
 
-      html += `<div class="flex-1 flex justify-between gap-2">`;
-      RACK_UNITS.forEach(unit => {
-        const isDouble = unit.cols.length === 2;
-        html += `<div class="flex flex-col flex-1">`;
-        // Rack headers
-        html += `<div class="grid ${isDouble ? 'grid-cols-2' : 'grid-cols-1'} gap-0.5 mb-1">`;
-        unit.cols.forEach(col => {
-          html += `<button type="button" onclick="inspectRack('${col}')" class="text-[11px] font-bold text-slate-800 hover:text-orange-600 bg-slate-100 hover:bg-orange-50 rounded py-0.5 text-center border border-slate-300" title="คลิกเพื่อซูมดูทั้งแถว ${col}">${col}</button>`;
-        });
-        html += `</div>`;
-        // 10 Slots per rack (Clean uncluttered color cells)
-        html += `<div class="grid ${isDouble ? 'grid-cols-2' : 'grid-cols-1'} gap-0.5">`;
-        for (let r = 1; r <= 10; r++) {
-          const slotStr = String(r).padStart(2, '0');
-          unit.cols.forEach(col => {
-            const cat = getSlotCategory(col, r);
-            const c = CAT_COLORS[cat];
-            const slotId = `${col}-${slotStr}`;
-            html += `<div data-rack="${col}" data-slot="${slotId}" onclick="inspectSlot('${slotId}')" title="${slotId} (หมวด ${cat}: ${c.name})" style="background-color:${c.bg};color:${c.text}" class="slot-cell h-5 rounded-[3px] flex items-center justify-center text-[9px] font-bold border border-black/10 select-none"><span class="opacity-75">${cat}</span></div>`;
-          });
-        }
-        html += `</div></div>`;
+      const lowerCols = [
+        { rack: '12A', x: 38,  color: '#eb9216', h: 56, slots: 3, labelY: 410, single: true },
+        { rack: '11B', x: 118, color: '#eb9216', h: 56, slots: 3, labelY: 393 },
+        { rack: '11A', x: 142, color: '#eb9216', h: 56, slots: 3, labelY: 410 },
+        { rack: '10B', x: 222, color: '#eb9216', h: 56, slots: 3, labelY: 393 },
+        { rack: '10A', x: 246, color: '#eb9216', h: 56, slots: 3, labelY: 410 },
+        { rack: '9B',  x: 326, color: '#eb9216', h: 56, slots: 2, labelY: 393 },
+        { rack: '9A',  x: 350, color: '#eb9216', h: 56, slots: 2, labelY: 410 },
+        { rack: '8B',  x: 430, color: '#eb9216', h: 56, slots: 2, labelY: 393 },
+        { rack: '8A',  x: 454, color: '#eb9216', h: 56, slots: 2, labelY: 410 }
+      ];
+
+      let svg = `
+      <svg viewBox="0 0 960 665" class="w-full h-auto select-none" style="font-family:'Prompt',sans-serif;">
+        <defs>
+          <pattern id="hatchPattern" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2" />
+          </pattern>
+        </defs>
+
+        <!-- Building Outer Shell (Exact Geometry of Warehouse B - PWC) -->
+        <polygon points="36,36 932,36 932,422 720,422 720,498 612,538 242,645 36,610" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+        <!-- Horizontal Divider Line between Zone R & Zone M -->
+        <line x1="36" y1="422" x2="720" y2="422" stroke="#1e293b" stroke-width="1.6" />
+
+        <!-- Top Gates / Pillars (Hatched) -->
+        <rect x="36" y="21" width="112" height="15" fill="url(#hatchPattern)" stroke="#475569" stroke-width="1.2" />
+        <rect x="720" y="21" width="98" height="15" fill="url(#hatchPattern)" stroke="#475569" stroke-width="1.2" />
+
+        <!-- LIVE ZONE 1: Fast-Move Zone (Top Staging Aisle) -->
+        <g onclick="inspectLiveZone('FASTMOVE')" style="cursor:pointer;">
+          <rect id="svg-fm-rect" x="158" y="42" width="552" height="40" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" />
+          <text id="svg-fm-title" x="434" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Fast-Move Zone (พื้นที่พักของหมุนเร็ว)</text>
+          <text id="svg-fm-sub" x="434" y="75" text-anchor="middle" font-size="10.5" fill="#475569">สถานะปกติ • คลิกเพื่อดูรายการ</text>
+        </g>
+
+        <!-- LIVE ZONE 2: L-Shaped Shipping Area (Top Right) -->
+        <g onclick="inspectLiveZone('SHIPPING')" style="cursor:pointer;">
+          <polygon id="svg-ship-poly" points="826,36 932,36 932,226 732,226 732,162 826,162" fill="#e6e6fa" stroke="#334155" stroke-width="1.5" />
+          <text x="832" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">พื้นที่เตรียมจัดส่ง</text>
+          <text x="832" y="201" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Shipping Area</text>
+          <rect id="svg-ship-badge-bg" x="782" y="207" width="100" height="15" rx="7" fill="#334155" />
+          <text id="svg-ship-badge-txt" x="832" y="218" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">0 บิลพร้อมรับ</text>
+        </g>
+
+        <!-- Floor Stack Location 1F (Yellow Box) -->
+        <g onclick="inspectSlot('1F')" style="cursor:pointer;">
+          <rect data-rack="1F" data-slot="1F" x="732" y="226" width="200" height="126" fill="#f7eb8b" stroke="#1e293b" stroke-width="1.5" class="svg-slot" />
+          <text x="832" y="278" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" pointer-events="none">Floor Stack</text>
+          <text x="832" y="296" text-anchor="middle" font-size="12" fill="#334155" pointer-events="none">ประเภทพาเลท</text>
+          <text x="832" y="315" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" pointer-events="none">Location 1F</text>
+          <circle data-dot="1F" cx="918" cy="240" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2" class="hidden" pointer-events="none" />
+        </g>
+
+        <!-- Location 2F (4 Horizontal Green Bays at Bottom Right of Upper Zone: 2F-04 to 2F-01) -->
+        <text onclick="inspectRack('2F')" x="708" y="408" text-anchor="end" font-size="13" class="svg-label-btn">2F</text>
+        <line x1="712" y1="404" x2="740" y2="404" stroke="#0f172a" stroke-width="1.3" />
+      `;
+
+      // Draw 2F-04 down to 2F-01 (left to right matching the real diagram)
+      const f2Cols = ['2F-04','2F-03','2F-02','2F-01'];
+      f2Cols.forEach((sid, i) => {
+        const bx = 744 + i * 47;
+        svg += `
+          <rect data-rack="2F" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${bx}" y="388" width="47" height="34" fill="#15803d" stroke="#0f172a" stroke-width="1.2" class="svg-slot">
+            <title>${sid} (Location 2F — แสลน/ตาข่าย)</title>
+          </rect>
+          <text x="${bx + 23.5}" y="409" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff" pointer-events="none">${sid.slice(3)}</text>
+          <circle data-dot="${sid}" cx="${bx + 39}" cy="396" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" class="hidden" pointer-events="none" />
+        `;
       });
-      html += `</div></div>`;
-      grid.innerHTML = html;
 
-      // Build Floor Stack Zone bays (FS-01 to FS-06)
-      const fsGrid = document.getElementById('map-fs-grid');
-      let fsHtml = '';
-      for (let i = 1; i <= 6; i++) {
-        const id = `FS-0${i}`;
-        fsHtml += `<div data-rack="FS" data-slot="${id}" onclick="inspectSlot('${id}')" class="slot-cell bg-amber-200 hover:bg-amber-300 text-amber-950 border border-amber-500 rounded-lg px-2 py-1.5 flex items-center justify-between text-[11px] font-bold"><span>${id}</span><span class="slot-dot hidden w-2 h-2 rounded-full bg-slate-900"></span></div>`;
-      }
-      fsGrid.innerHTML = fsHtml;
+      // Draw Upper Racks (Zone R: 7A -> 1A, 5 slots each)
+      upperCols.forEach(c => {
+        const cx = c.x + 12;
+        const startY = 132;
+        // Label + pointer line
+        svg += `<text onclick="inspectRack('${c.rack}')" x="${cx}" y="${c.labelY}" text-anchor="middle" font-size="12" class="svg-label-btn">${c.rack}</text>`;
+        svg += `<line x1="${cx}" y1="${c.labelY + 3}" x2="${cx}" y2="${startY}" stroke="#475569" stroke-width="1" />`;
+
+        for (let s = 1; s <= c.slots; s++) {
+          const sid = `${c.rack}-${String(s).padStart(2, '0')}`;
+          const sy = startY + (s - 1) * c.h;
+          svg += `
+            <rect data-rack="${c.rack}" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${c.x}" y="${sy}" width="24" height="${c.h}" fill="${c.color}" stroke="#0f172a" stroke-width="1.1" class="svg-slot">
+              <title>${sid} • ${ZONE_DESC[c.rack] || ''}</title>
+            </rect>
+            <circle data-dot="${sid}" cx="${cx}" cy="${sy + c.h / 2}" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" class="hidden" pointer-events="none" />
+          `;
+        }
+      });
+
+      // Draw Lower Racks (Zone M: 12A -> 8A, 3 slots / 2 slots)
+      lowerCols.forEach(c => {
+        const cx = c.x + 12;
+        const startY = 422;
+        svg += `<text onclick="inspectRack('${c.rack}')" x="${cx}" y="${c.labelY}" text-anchor="middle" font-size="11.5" class="svg-label-btn">${c.rack}</text>`;
+        svg += `<line x1="${cx}" y1="${c.labelY + 2}" x2="${cx}" y2="${startY}" stroke="#475569" stroke-width="1" />`;
+
+        for (let s = 1; s <= c.slots; s++) {
+          const sid = `${c.rack}-${String(s).padStart(2, '0')}`;
+          const sy = startY + (s - 1) * c.h;
+          svg += `
+            <rect data-rack="${c.rack}" data-slot="${sid}" onclick="inspectSlot('${sid}')" x="${c.x}" y="${sy}" width="24" height="${c.h}" fill="${c.color}" stroke="#0f172a" stroke-width="1.1" class="svg-slot">
+              <title>${sid} • ${ZONE_DESC[c.rack] || ''}</title>
+            </rect>
+            <circle data-dot="${sid}" cx="${cx}" cy="${sy + c.h / 2}" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" class="hidden" pointer-events="none" />
+          `;
+        }
+      });
+
+      // Processing Room (ห้องแปรรูปสินค้า)
+      svg += `
+        <polygon points="612,422 720,422 720,498 612,538" fill="url(#hatchPattern)" stroke="#1e293b" stroke-width="1.4" />
+        <rect x="626" y="454" width="80" height="36" rx="4" fill="#ffffff" fill-opacity="0.88" />
+        <text x="666" y="470" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">ห้องแปรรูป</text>
+        <text x="666" y="484" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">สินค้า</text>
+      `;
+
+      // Slanted Floor Stack Location 3F (ประเภทกระเช้า)
+      svg += `
+        <g onclick="inspectSlot('3F')" style="cursor:pointer;">
+          <polygon data-rack="3F" data-slot="3F" points="242,621 478,558 612,512 612,538 478,582 242,645" fill="#f7eb8b" stroke="#1e293b" stroke-width="1.4" class="svg-slot">
+            <title>Location 3F — Floor Stack ประเภทกระเช้า (เปล / ผ้าฟาง / พลาสติกคลุมดิน / ตาข่ายถัก)</title>
+          </polygon>
+          <circle data-dot="3F" cx="445" cy="579" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2" class="hidden" pointer-events="none" />
+          <line x1="470" y1="585" x2="515" y2="624" stroke="#0f172a" stroke-width="1.2" />
+          <line x1="515" y1="624" x2="545" y2="624" stroke="#0f172a" stroke-width="1.2" />
+          <text x="552" y="622" font-size="13" font-weight="700" fill="#0f172a">Floor Stack Location 3F</text>
+          <text x="552" y="638" font-size="11" fill="#475569">ประเภทกระเช้า (คลิกดูสินค้า)</text>
+        </g>
+      </svg>`;
+
+      document.getElementById('pwc-svg-container').innerHTML = svg;
     }
 
-    // Mark slots that actually contain SKUs with a subtle dot indicator
     function refreshMapOccupancyDots() {
-      const occupied = new Set(db.master.map(m => parseLocation(m.location_code).norm).filter(Boolean));
-      document.querySelectorAll('.slot-cell').forEach(cell => {
-        const sid = cell.dataset.slot;
-        const hasItem = occupied.has(sid);
-        cell.style.outline = hasItem ? '1.5px solid rgba(15, 23, 42, 0.55)' : 'none';
-        cell.style.outlineOffset = '-1.5px';
+      const occupied = new Set(db.master.map(m => parseLocation(m.location_code).slotKey).filter(Boolean));
+      document.querySelectorAll('[data-dot]').forEach(dot => {
+        const key = dot.getAttribute('data-dot');
+        dot.classList.toggle('hidden', !occupied.has(key));
       });
     }
 
     function setMapMode(mode) {
       mapMode = mode;
-      const ovBtn = document.getElementById('map-mode-overview');
-      const fcBtn = document.getElementById('map-mode-focus');
-      ovBtn.className = mode === 'overview' ? 'px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
-      fcBtn.className = mode === 'focus' ? 'px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
+      document.getElementById('map-mode-overview').className = mode === 'overview' ? 'px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
+      document.getElementById('map-mode-focus').className = mode === 'focus' ? 'px-2.5 py-1 rounded-md font-medium bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
       document.getElementById('map-overview-wrap').classList.toggle('hidden', mode !== 'overview');
       document.getElementById('map-focus-wrap').classList.toggle('hidden', mode !== 'focus');
       if (mode === 'focus') renderFocusModeView();
@@ -1081,17 +1135,22 @@
     function renderFocusModeView() {
       const el = document.getElementById('map-focus-content');
       if (!activeHighlightLocs.length) {
-        // Default mobile focus: quick buttons for all racks + Floor Stack
-        const racks = ['FS','1A','2A','1B','2B','1C','2C','1D','2D','1E','2E','1F','2F','1G','2G','H'];
-        el.innerHTML = `
-          <div class="font-semibold text-slate-800 mb-2">แตะเลือกแถวแร็คเพื่อซูมดูช่องย่อย (เหมาะสำหรับจอมือถือ):</div>
-          <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
-            ${racks.map(r => {
-              const cnt = db.master.filter(m => parseLocation(m.location_code).rack === r).length;
-              return `<button type="button" onclick="inspectRack('${r}')" class="p-2 rounded-lg border ${r==='FS'?'bg-amber-100 border-amber-400 text-amber-950':'bg-white border-slate-300 text-slate-800'} hover:bg-orange-50 text-center"><div class="font-bold text-xs">${r}</div><div class="text-[10px] text-slate-500">${cnt} SKU</div></button>`;
-            }).join('')}
+        const groups = [
+          { title: 'โซน R (ด้านบน 1A–7A)', racks: ['1A','1B','2A','2B','3A','3B','4A','4B','5A','5B','6A','6B','7A'], cls: 'bg-white border-slate-300' },
+          { title: 'โซน M (ด้านล่าง 8A–12A)', racks: ['8A','8B','9A','9B','10A','10B','11A','11B','12A'], cls: 'bg-orange-50 border-orange-300' },
+          { title: 'โซน F (Floor Stack & Rack 2F)', racks: ['1F','2F','3F'], cls: 'bg-amber-50 border-amber-400' }
+        ];
+        el.innerHTML = groups.map(g => `
+          <div class="mb-3 last:mb-0">
+            <div class="font-bold text-slate-800 mb-1.5">${g.title}</div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              ${g.racks.map(r => {
+                const cnt = db.master.filter(m => parseLocation(m.location_code).rack === r).length;
+                return `<button type="button" onclick="inspectRack('${r}')" class="p-2 rounded-lg border ${g.cls} hover:border-orange-500 text-center"><div class="font-bold text-xs">${r}</div><div class="text-[10px] text-slate-500">${cnt} SKU</div></button>`;
+              }).join('')}
+            </div>
           </div>
-        `;
+        `).join('');
         return;
       }
 
@@ -1103,13 +1162,13 @@
             const p = parseLocation(loc);
             const items = db.master.filter(m => {
               const mp = parseLocation(m.location_code);
-              return p.slot ? mp.norm === p.norm : mp.rack === p.rack;
+              return p.slot ? mp.slotKey === p.slotKey : mp.rack === p.rack;
             });
             return `
               <div class="bg-white border-2 border-orange-400 rounded-xl p-3 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded bg-orange-600 text-white font-bold text-xs">จุดที่ ${idx + 1}: 📍 ${p.norm}</span>
-                  <button type="button" onclick="inspectRack('${p.rack}')" class="text-[11px] text-blue-600 hover:underline">ดูทั้งแถว ${p.rack}</button>
+                  <span class="px-2 py-0.5 rounded bg-orange-600 text-white font-bold text-xs">จุดที่ ${idx + 1}: 📍 ${p.display}</span>
+                  <button type="button" onclick="inspectRack('${p.rack}')" class="text-[11px] text-blue-600 hover:underline">ดูทั้งโซน ${p.rack}</button>
                 </div>
                 ${items.length ? items.map(m => `<div class="text-xs"><div class="font-semibold text-slate-900">${m.sku_name}</div><div class="text-slate-500">${m.sku_id} • ${m.storage_type} (${m.equipment_note}) • คงเหลือ <b>${m.stock_i15}</b></div></div>`).join('') : '<div class="text-slate-400 text-xs">ยังไม่มีสินค้าในพิกัดนี้</div>'}
               </div>
@@ -1122,36 +1181,39 @@
     function clearMapHighlight() {
       activeHighlightLocs = [];
       activeHighlightTitle = '';
-      document.querySelectorAll('.slot-cell').forEach(el => el.classList.remove('highlighted'));
-      document.getElementById('map-info-panel').innerHTML = 'คลิกที่โซน/ช่องย่อยบนผัง หรือกดปุ่ม <b>"📍 ดูพิกัดบนผัง"</b> ที่รายการด้านล่าง เพื่อซูมดูพิกัดช่องย่อยและสินค้าในช่องนั้น';
+      document.querySelectorAll('.svg-slot').forEach(el => el.classList.remove('highlighted'));
+      document.getElementById('map-info-panel').innerHTML = 'คลิกที่โซน/ช่องย่อยบนผัง หรือกดปุ่ม <b>"📍 ดูพิกัดบนผัง"</b> ที่รายการด้านล่าง เพื่อดูรายละเอียดสินค้าและเส้นทางเดินหยิบ';
       if (mapMode === 'focus') renderFocusModeView();
     }
 
     function highlightLocations(locs, titleText) {
-      document.querySelectorAll('.slot-cell').forEach(el => el.classList.remove('highlighted'));
+      document.querySelectorAll('.svg-slot').forEach(el => el.classList.remove('highlighted'));
       const parsedList = locs.map(parseLocation).filter(p => p.rack);
-      const uniqueNorms = [...new Set(parsedList.map(p => p.norm))].sort((a, b) => locationSortKey(a) - locationSortKey(b));
-      activeHighlightLocs = uniqueNorms;
+      const uniqueDisplays = [...new Set(parsedList.map(p => p.display))].sort((a, b) => locationSortKey(a) - locationSortKey(b));
+      activeHighlightLocs = uniqueDisplays;
       activeHighlightTitle = titleText;
 
       parsedList.forEach(p => {
-        if (p.slot) {
-          const cell = document.querySelector(`.slot-cell[data-slot="${p.norm}"]`);
-          if (cell) cell.classList.add('highlighted');
+        if (p.rack === '1F' || p.rack === '3F') {
+          const el = document.querySelector(`.svg-slot[data-slot="${p.rack}"]`);
+          if (el) el.classList.add('highlighted');
+        } else if (p.slot) {
+          const el = document.querySelector(`.svg-slot[data-slot="${p.slotKey}"]`);
+          if (el) el.classList.add('highlighted');
         } else {
-          document.querySelectorAll(`.slot-cell[data-rack="${p.rack}"]`).forEach(c => c.classList.add('highlighted'));
+          document.querySelectorAll(`.svg-slot[data-rack="${p.rack}"]`).forEach(c => c.classList.add('highlighted'));
         }
       });
 
-      const pathHtml = uniqueNorms.length
-        ? uniqueNorms.map(z => `<button type="button" onclick="inspectSlot('${z}')" class="px-2 py-0.5 rounded bg-orange-600 text-white font-bold hover:bg-orange-700">${z}</button>`).join(' → ')
+      const pathHtml = uniqueDisplays.length
+        ? uniqueDisplays.map(z => `<button type="button" onclick="inspectSlot('${z}')" class="px-2 py-0.5 rounded bg-orange-600 text-white font-bold hover:bg-orange-700">${z}</button>`).join(' → ')
         : 'ไม่พบพิกัด';
 
       document.getElementById('map-info-panel').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
           <div class="font-bold text-orange-900">${titleText}</div>
           <button type="button" onclick="setMapMode(mapMode === 'overview' ? 'focus' : 'overview')" class="text-[11px] bg-orange-100 text-orange-900 px-2.5 py-1 rounded-lg font-semibold hover:bg-orange-200">
-            ${mapMode === 'overview' ? '🔍 สลับเป็นโหมดซูมอ่านง่าย' : '🗺 กลับไปดูผังรวม'}
+            ${mapMode === 'overview' ? '🔍 สลับเป็นโหมดซูม (มือถือ)' : '🗺 กลับไปดูผังจริง PWC'}
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">เส้นทางเดินหยิบ/จัดเก็บ: ${pathHtml}</div>
@@ -1160,53 +1222,51 @@
       document.getElementById('map-info-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    // Zoom Inspector for a specific bay/slot (e.g., 1A-02 or FS-01)
     function inspectSlot(slotId) {
       const p = parseLocation(slotId);
-      if (!p.slot) { inspectRack(p.rack); return; }
-      highlightLocations([p.norm], `รายละเอียดช่องย่อย ${p.norm}`);
-      const items = db.master.filter(m => parseLocation(m.location_code).norm === p.norm);
-      const cat = p.rack === 'FS' ? 'Floor Stack' : `หมวด ${getSlotCategory(p.rack, Number(p.slot))}`;
+      if (!p.rack) return;
+      highlightLocations([p.slotKey], `รายละเอียดพิกัด ${p.slotKey}`);
+      const items = db.master.filter(m => {
+        const mp = parseLocation(m.location_code);
+        return (p.rack === '1F' || p.rack === '3F') ? mp.rack === p.rack : mp.slotKey === p.slotKey;
+      });
+      const desc = ZONE_DESC[p.rack] || '';
       document.getElementById('map-info-panel').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div class="font-bold text-orange-900">📍 ช่องย่อย ${p.norm} (${cat}) — พบสินค้า ${items.length} รายการ</div>
-          <button type="button" onclick="inspectRack('${p.rack}')" class="text-[11px] bg-slate-800 text-white px-2.5 py-1 rounded-lg hover:bg-slate-700">ดูครบทั้งแถว ${p.rack}</button>
+          <div>
+            <div class="font-bold text-orange-900">📍 พิกัด ${p.slotKey} — พบสินค้า ${items.length} รายการ</div>
+            ${desc ? `<div class="text-[11px] text-slate-500">หมวดประจำโซน: ${desc}</div>` : ''}
+          </div>
+          ${p.rack !== '1F' && p.rack !== '3F' ? `<button type="button" onclick="inspectRack('${p.rack}')" class="text-[11px] bg-slate-800 text-white px-2.5 py-1 rounded-lg hover:bg-slate-700">ดูครบทั้งแถว ${p.rack}</button>` : ''}
         </div>
-        ${items.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">${items.map(m => `<div class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between gap-2"><div><div class="font-semibold text-slate-900">${m.sku_name}</div><div class="text-[11px] text-slate-500">${m.sku_id} • ${m.storage_type} (${m.equipment_note})</div></div><div class="text-right whitespace-nowrap"><div class="font-bold text-slate-900">${m.stock_i15}</div><div class="text-[10px] text-slate-400">โหมด ${m.control_mode}</div></div></div>`).join('')}</div>`
-          : `<div class="text-slate-500">ช่องว่าง — ยังไม่มีสินค้าจำลองลงพิกัดนี้ (สามารถเพิ่มพิกัด <b>${p.norm}</b> ในแท็บ 1_Master_SKU ได้เลย)</div>`}
+        ${items.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">${items.map(m => `<div class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between gap-2"><div><div class="font-semibold text-slate-900">${m.sku_name}</div><div class="text-[11px] text-slate-500">${m.sku_id} • พิกัด ${m.location_code} • ${m.storage_type} (${m.equipment_note})</div></div><div class="text-right whitespace-nowrap"><div class="font-bold text-slate-900">${m.stock_i15}</div><div class="text-[10px] text-slate-400">โหมด ${m.control_mode}</div></div></div>`).join('')}</div>`
+          : `<div class="text-slate-500">ช่องว่าง — ยังไม่มีสินค้าจำลองลงพิกัด <b>${p.slotKey}</b></div>`}
       `;
     }
 
-    // Zoom Inspector for an entire Rack (Slots 01-10 blown up cleanly)
     function inspectRack(rackCode) {
+      if (rackCode === '1F' || rackCode === '3F') { inspectSlot(rackCode); return; }
       highlightLocations([rackCode], `ซูมดูรายละเอียดทั้งแถว ${rackCode}`);
-      const isFS = rackCode === 'FS';
-      const maxSlots = isFS ? 6 : 10;
+      const maxSlots = RACK_SLOT_COUNTS[rackCode] || 5;
       let stripHtml = `<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 mt-2">`;
       for (let i = 1; i <= maxSlots; i++) {
         const sid = `${rackCode}-${String(i).padStart(2, '0')}`;
-        const items = db.master.filter(m => parseLocation(m.location_code).norm === sid);
-        const cat = isFS ? 'FS' : getSlotCategory(rackCode, i);
+        const items = db.master.filter(m => parseLocation(m.location_code).slotKey === sid);
         stripHtml += `
           <div onclick="inspectSlot('${sid}')" class="cursor-pointer p-2 rounded-lg border ${items.length ? 'bg-white border-slate-800 shadow-xs' : 'bg-slate-50 border-slate-200 opacity-75'} hover:border-orange-500">
-            <div class="flex justify-between items-center text-[11px] font-bold">
-              <span>${sid}</span>
-              <span class="text-[10px] px-1.5 rounded bg-slate-200 text-slate-700">${cat}</span>
-            </div>
-            <div class="text-[11px] mt-1 truncate ${items.length ? 'text-slate-900 font-medium' : 'text-slate-400'}">
-              ${items.length ? items.map(x => x.sku_name).join(', ') : 'ว่าง'}
-            </div>
+            <div class="flex justify-between items-center text-[11px] font-bold"><span>${sid}</span><span class="text-[10px] text-slate-400">${items.length} SKU</span></div>
+            <div class="text-[11px] mt-1 truncate ${items.length ? 'text-slate-900 font-medium' : 'text-slate-400'}">${items.length ? items.map(x => x.sku_name).join(', ') : 'ว่าง'}</div>
           </div>
         `;
       }
       stripHtml += `</div>`;
       document.getElementById('map-info-panel').innerHTML = `
-        <div class="font-bold text-slate-900">🔍 ขยายช่องย่อยของแถว ${rackCode} (${isFS ? 'Floor Stack Zone 6 ช่อง' : 'ช่อง 01–10'}) — กดที่การ์ดเพื่อดูรายละเอียด</div>
+        <div class="font-bold text-slate-900">🔍 ขยายช่องย่อยของแถว ${rackCode} (${maxSlots} ช่อง)</div>
+        <div class="text-[11px] text-slate-500">${ZONE_DESC[rackCode] || ''}</div>
         ${stripHtml}
       `;
     }
 
-    // Live Zone Click Handler (Fast-Move & Shipping Area)
     function inspectLiveZone(zoneType) {
       clearMapHighlight();
       const panel = document.getElementById('map-info-panel');
@@ -1218,66 +1278,65 @@
         }).sort((a, b) => b._days - a._days);
 
         panel.innerHTML = fmLots.length
-          ? `<div class="font-bold text-red-800 mb-2">📥 รายการที่วางพักอยู่ใน Receiving & Fast-Move Zone (${fmLots.length} ลอต):</div>` +
+          ? `<div class="font-bold text-red-800 mb-2">📥 รายการที่วางพักอยู่ใน Fast-Move Zone (${fmLots.length} ลอต):</div>` +
             `<div class="space-y-1.5">${fmLots.map(l => {
               const sku = getSkuInfo(l.sku_id);
               return `<div class="bg-white p-2 rounded-lg border border-slate-200 flex flex-wrap justify-between gap-2"><span><b>${sku.sku_name}</b> (${l.lot_id} • ${l.qty} หน่วย) • ค้าง <b>${l._days} วัน</b></span><span>ควรย้ายเก็บไปที่ ${locationBadge(sku.location_code)}</span></div>`;
             }).join('')}</div>`
-          : `<div class="font-semibold text-emerald-800">📥 Receiving & Fast-Move Zone ว่างเรียบร้อย ไม่มีสินค้าค้างเกินกำหนด</div>`;
+          : `<div class="font-semibold text-emerald-800">📥 Fast-Move Zone ว่างเรียบร้อย ไม่มีสินค้าค้างเกินกำหนด</div>`;
       } else {
         const readyBills = groupOrdersByBill(db.orders.filter(o => o.status === 'พร้อมเข้ารับ'));
         panel.innerHTML = readyBills.length
-          ? `<div class="font-bold text-emerald-900 mb-2">🚚 บิลที่จัดเตรียมเสร็จแล้วใน Dispatch / Shipping Area รอสาขารับ (${readyBills.length} บิล):</div>` +
+          ? `<div class="font-bold text-emerald-900 mb-2">🚚 บิลที่จัดเตรียมเสร็จแล้วใน Shipping Area รอสาขารับ (${readyBills.length} บิล):</div>` +
             `<div class="space-y-1.5">${readyBills.map(b => `<div class="bg-white p-2 rounded-lg border border-emerald-200 flex flex-wrap justify-between gap-2"><span><b class="font-mono">${b.bill_id}</b> • ${b.branch_name} (${b.items.length} รายการ)</span><span class="text-emerald-700 font-semibold">นัดรับ ${b.pickup_date}</span></div>`).join('')}</div>`
-          : `<div class="text-slate-600">🚚 Dispatch / Shipping Area ยังไม่มีบิลที่รอสาขาเข้ามารับของในขณะนี้</div>`;
+          : `<div class="text-slate-600">🚚 Shipping Area ยังไม่มีบิลที่รอสาขาเข้ามารับของในขณะนี้</div>`;
       }
       panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function updateMapLiveZones(fmLots) {
-      // 1. Receiving & Fast-Move Zone live status color
-      const fmBox = document.getElementById('map-zone-fastmove');
-      const fmBadge = document.getElementById('map-fm-badge');
-      const fmSub = document.getElementById('map-fm-sub');
-      const maxDays = fmLots.length ? Math.max(...fmLots.map(l => l._days)) : 0;
-
-      if (maxDays > 5) {
-        fmBox.className = 'text-left p-2.5 rounded-xl border-2 border-red-500 bg-red-50 hover:opacity-95 transition';
-        fmBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white animate-pulse';
-        fmBadge.textContent = `⚠ ค้างเกิน 5 วัน (${fmLots.length} ลอต)`;
-        fmSub.textContent = `มีของค้างสูงสุด ${maxDays} วัน — คลิกเพื่อดูรายการและย้ายขึ้นชั้น!`;
-      } else if (maxDays >= 2) {
-        fmBox.className = 'text-left p-2.5 rounded-xl border-2 border-amber-400 bg-amber-50 hover:opacity-95 transition';
-        fmBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white';
-        fmBadge.textContent = `ค้าง 2–5 วัน (${fmLots.length} ลอต)`;
-        fmSub.textContent = `มีของวางพักสูงสุด ${maxDays} วัน — คลิกเพื่อตรวจสอบ`;
-      } else if (fmLots.length > 0) {
-        fmBox.className = 'text-left p-2.5 rounded-xl border-2 border-blue-400 bg-blue-50 hover:opacity-95 transition';
-        fmBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-600 text-white';
-        fmBadge.textContent = `วางพัก ${fmLots.length} ลอต`;
-        fmSub.textContent = 'ยังอยู่ในเกณฑ์ปกติ (0–1 วัน) — คลิกดูรายละเอียด';
-      } else {
-        fmBox.className = 'text-left p-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-blue-50/40 transition';
-        fmBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        fmBadge.textContent = 'ว่าง / ปกติ';
-        fmSub.textContent = 'พื้นที่รับเข้า & พักของหมุนเร็ว (คลิกดูรายละเอียด)';
+      const fmRect = document.getElementById('svg-fm-rect');
+      const fmTitle = document.getElementById('svg-fm-title');
+      const fmSub = document.getElementById('svg-fm-sub');
+      if (fmRect) {
+        const maxDays = fmLots.length ? Math.max(...fmLots.map(l => l._days)) : 0;
+        if (maxDays > 5) {
+          fmRect.setAttribute('fill', '#fee2e2'); fmRect.setAttribute('stroke', '#dc2626');
+          fmTitle.setAttribute('fill', '#991b1b');
+          fmTitle.textContent = `⚠ Fast-Move Zone — ค้างเกิน 5 วัน! (${fmLots.length} ลอต)`;
+          fmSub.textContent = `มีของค้างสูงสุด ${maxDays} วัน — คลิกเพื่อดูรายการและย้ายเก็บขึ้นชั้น`;
+        } else if (maxDays >= 2) {
+          fmRect.setAttribute('fill', '#fef3c7'); fmRect.setAttribute('stroke', '#d97706');
+          fmTitle.setAttribute('fill', '#92400e');
+          fmTitle.textContent = `Fast-Move Zone — ค้าง 2–5 วัน (${fmLots.length} ลอต)`;
+          fmSub.textContent = `มีของวางพักสูงสุด ${maxDays} วัน — คลิกเพื่อตรวจสอบ`;
+        } else if (fmLots.length > 0) {
+          fmRect.setAttribute('fill', '#dbeafe'); fmRect.setAttribute('stroke', '#2563eb');
+          fmTitle.setAttribute('fill', '#1e40af');
+          fmTitle.textContent = `Fast-Move Zone — วางพัก ${fmLots.length} ลอต (ปกติ)`;
+          fmSub.textContent = 'ยังอยู่ในเกณฑ์ปกติ (0–1 วัน) — คลิกดูรายละเอียด';
+        } else {
+          fmRect.setAttribute('fill', '#f0fdf4'); fmRect.setAttribute('stroke', '#16a34a');
+          fmTitle.setAttribute('fill', '#166534');
+          fmTitle.textContent = 'Fast-Move Zone — ว่าง / ปกติ';
+          fmSub.textContent = 'พื้นที่พักของหมุนเร็ว (คลิกดูรายละเอียด)';
+        }
       }
 
-      // 2. Dispatch / Shipping Area live ready bills count
-      const readyBills = groupOrdersByBill(db.orders.filter(o => o.status === 'พร้อมเข้ารับ'));
-      const shipBox = document.getElementById('map-zone-shipping');
-      const shipBadge = document.getElementById('map-ship-badge');
-      const shipSub = document.getElementById('map-ship-sub');
-      if (readyBills.length > 0) {
-        shipBox.className = 'text-left p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:opacity-95 transition';
-        shipBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
-        shipBadge.textContent = `${readyBills.length} บิลพร้อมรับ`;
-        shipSub.textContent = `จัดเตรียมและตัดสต็อกแล้ว รอรถสาขาเข้ามารับ (คลิกดูรายชื่อบิล)`;
-      } else {
-        shipBox.className = 'text-left p-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-emerald-50/40 transition';
-        shipBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
-        shipBadge.textContent = '0 บิลพร้อมรับ';
-        shipSub.textContent = 'พื้นที่เตรียมขึ้นรถให้สาขา (คลิกดูบิลพร้อมรับ)';
+      const shipPoly = document.getElementById('svg-ship-poly');
+      const shipBg = document.getElementById('svg-ship-badge-bg');
+      const shipTxt = document.getElementById('svg-ship-badge-txt');
+      if (shipPoly) {
+        const readyBills = groupOrdersByBill(db.orders.filter(o => o.status === 'พร้อมเข้ารับ'));
+        if (readyBills.length > 0) {
+          shipPoly.setAttribute('fill', '#bbf7d0');
+          shipBg.setAttribute('fill', '#059669');
+          shipTxt.textContent = `${readyBills.length} บิลพร้อมรับ`;
+        } else {
+          shipPoly.setAttribute('fill', '#e6e6fa');
+          shipBg.setAttribute('fill', '#475569');
+          shipTxt.textContent = '0 บิลพร้อมรับ';
+        }
       }
     }
 
@@ -1529,7 +1588,6 @@
         return { ...l, _days: Math.max(0, Math.floor((today - dt) / 86400000)), _cleanDate: cleanDate };
       }).sort((a, b) => b._days - a._days);
 
-      // Update Live Fast-Move & Shipping Area boxes on the map
       updateMapLiveZones(fmLots);
 
       const monitorBox = document.getElementById('aging-monitor-box');
@@ -1582,7 +1640,7 @@
 
       document.getElementById('wh-bills-active-container').innerHTML = activeBills.length ? activeBills.map(b => {
         const sortedItems = [...b.items].sort((a, c) => locationSortKey(getSkuInfo(a.sku_id).location_code) - locationSortKey(getSkuInfo(c.sku_id).location_code));
-        const billLocs = sortedItems.map(i => parseLocation(getSkuInfo(i.sku_id).location_code).norm).filter(Boolean);
+        const billLocs = sortedItems.map(i => parseLocation(getSkuInfo(i.sku_id).location_code).display).filter(x => x && x !== '-');
         const locsJson = JSON.stringify(billLocs).replace(/"/g, "'");
 
         const hasWaitingPO = b.items.some(i => i.status === 'รอจัดซื้อ');
@@ -1604,7 +1662,7 @@
                 ${hasWaitingPO ? `<button onclick="advanceBillStatus(this, '${b.bill_id}', 'รับยอด', 'รอจัดซื้อ')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-3 py-1.5 rounded-lg">รับรายการรอจัดซื้อเข้าคิว</button>` : ''}
                 ${hasReceive ? `<button onclick="advanceBillStatus(this, '${b.bill_id}', 'กำลังจัดเตรียม', 'รับยอด')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg">เริ่มจัดเตรียมของ</button>` : ''}
                 ${canScanOut ? `<button onclick="openOutboundScanModal('${b.bill_id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3.5 py-1.5 rounded-lg">สแกนเช็คของออก & จบงาน</button>` : ''}
-                ${allReady ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">ตัดสต็อกแล้ว • อยู่ใน Dispatch Area</span>` : ''}
+                ${allReady ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">ตัดสต็อกแล้ว • อยู่ใน Shipping Area</span>` : ''}
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -1831,7 +1889,7 @@
             checker: document.getElementById('modal-checker').value.trim(),
             items: whModalState.items.map(i => ({ sku_id: i.sku_id, scanned_qty: i.scanned_qty, barcode: i.barcode || i.sku_id }))
           });
-          if (res) { closeWhScanModal(); showToast(`ตัดสต็อกบิล ${whModalState.refId} เรียบร้อย! ย้ายไปรอที่ Dispatch Area แล้ว`); }
+          if (res) { closeWhScanModal(); showToast(`ตัดสต็อกบิล ${whModalState.refId} เรียบร้อย! ย้ายไปรอที่ Shipping Area แล้ว`); }
         }
       });
     }
